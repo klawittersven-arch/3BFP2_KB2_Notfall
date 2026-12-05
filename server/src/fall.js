@@ -48,7 +48,7 @@ function pruefePerson(d) {
   if (!pruefeFallRaum(d.raum)) return 'raum';
   if (typeof d.geraet !== 'string' || !GERAET.test(d.geraet)) return 'geraet';
   const name = typeof d.name === 'string' ? d.name.replace(/\s+/g, ' ').trim() : '';
-  if (name.length < 3 || name.length > 24 || !NAME.test(name)) return 'name';
+  if (name.length < 2 || name.length > 24 || !NAME.test(name)) return 'name';
   return null;
 }
 

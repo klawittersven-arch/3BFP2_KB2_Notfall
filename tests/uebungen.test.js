@@ -40,49 +40,8 @@ function webserver() {
   });
 }
 
-// Nachgebildeter Fortschritts-Server (gleiche Schnittstelle wie server/src/index.js)
-function fortschrittsServer() {
-  const raeume = {};
-  const posts = [];
-  const spielPosts = [];
-  let nr = 0;
-  const kopf = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
-  return {
-    posts, raeume, spielPosts,
-    async route(route) {
-      const req = route.request();
-      const url = new URL(req.url());
-      if (req.method() === 'POST' && url.pathname === '/fortschritt') {
-        const d = JSON.parse(req.postData());
-        posts.push(d);
-        const r = raeume[d.raum] = raeume[d.raum] || {};
-        const p = r[d.geraet] = r[d.geraet] || { id: 'id' + (++nr), uebungen: {} };
-        p.name = d.name; p.t = Date.now();
-        p.uebungen[d.uebung] = { geloest: d.geloest, gesamt: d.gesamt, erster: d.erster, neu: d.neu || 0, falsch: d.falsch, t: Date.now() };
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      if (req.method() === 'POST' && url.pathname === '/spiel') {
-        const d = JSON.parse(req.postData());
-        spielPosts.push(d);
-        const p = (raeume[d.raum] || {})[d.geraet];
-        if (!p) return route.fulfill({ status: 404, headers: kopf, body: '{"fehler":"nicht auf der Liste"}' });
-        p.spiel = Math.max(p.spiel || 0, d.punkte);
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      if (req.method() === 'GET' && url.pathname === '/stand') {
-        const r = raeume[url.searchParams.get('raum')] || {};
-        return route.fulfill({ status: 200, headers: kopf, body: JSON.stringify({ jetzt: Date.now(), eintraege: Object.values(r) }) });
-      }
-      if (req.method() === 'POST' && (url.pathname === '/leeren' || url.pathname === '/entfernen')) {
-        const d = JSON.parse(req.postData());
-        const r = raeume[d.raum] || {};
-        for (const g of Object.keys(r)) if (url.pathname === '/leeren' || r[g].id === d.id) delete r[g];
-        return route.fulfill({ status: 204, headers: kopf });
-      }
-      return route.fulfill({ status: 404, headers: kopf });
-    }
-  };
-}
+// Nachgebildeter Server mit der echten Worker-Logik
+const fortschrittsServer = require('./server-nachbau');
 
 (async () => {
   global.window = {};
@@ -195,7 +154,7 @@ function fortschrittsServer() {
   }
 
   /* ---------------- Teil B: Namenseingabe mit Klassenwahl und Fortschritt senden ---------------- */
-  const fs1 = fortschrittsServer();
+  const fs1 = await fortschrittsServer();
   async function kontextMitServer(optionen, schutz) {
     const ctx = await browser.newContext(optionen);
     await ctx.route('**/einstellungen.js', async route => {
@@ -210,6 +169,7 @@ function fortschrittsServer() {
     await p.fill('#name-feld', n);
     if (klasse) await p.check(`input[name=klasse][value=${klasse}]`);
     await p.click('#name-form button[type=submit]');
+    await p.waitForTimeout(150);   // Anmeldung wartet auf die Antwort des Servers
   }
   {
     const ctx = await kontextMitServer({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
@@ -221,7 +181,7 @@ function fortschrittsServer() {
     pruefe(await page.locator('#uebung-teil').isHidden(), 'B: Karten erst nach dem Namen');
     pruefe(await page.locator('input[name=klasse]').count() === 2, 'B: zwei Klassen zur Auswahl');
     await page.screenshot({ path: path.join(__dirname, 'handy-name.png') });
-    for (const falscherName of ['Lena', 'L K.', 'Arsch K.', '<b>x</b> K.']) {
+    for (const falscherName of ['L', 'L K.', 'Arsch K.', '<b>x</b> K.', 'Lena 2']) {
       await anmelden(page, falscherName, 'k2');
       pruefe(await page.locator('#name-fehler').isVisible() && await page.locator('#uebung-teil').isHidden(), `B: ungültiger Name abgelehnt: ${falscherName}`);
     }
@@ -288,6 +248,23 @@ function fortschrittsServer() {
     // Lena K. ist inzwischen in 3BFP2/1 – ihr alter Eintrag in k2-ab1 bleibt (wie im echten Betrieb bis zum Leeren).
   }
 
+  /* ---------------- Teil B2: Vorname reicht, Rückfrage bei gleichem Namen, ein Eintrag je Name ---------------- */
+  {
+    const handy = async () => { const c = await kontextMitServer({ viewport: { width: 360, height: 740 } }); const p = await c.newPage(); await p.goto(basis + 'ab2a.html'); return { c, p }; };
+    const a1 = await handy();
+    await anmelden(a1.p, 'ben', 'k1');
+    pruefe(await a1.p.locator('#uebung-teil').isVisible() && (await a1.p.locator('#name-zeile').innerText()).includes('Ben · 3BFP2/1'), 'B2: nur Vorname „Ben“ angenommen (mit Klasse)');
+    const a2 = await handy();
+    await anmelden(a2.p, 'Ben', 'k1');
+    pruefe((await a2.p.locator('#name-bereich').innerText()).includes('gibt es hier schon'), 'B2: zweiter „Ben“ in derselben Klasse → Rückfrage');
+    await a2.p.locator('.konflikt-ja').click(); await a2.p.waitForTimeout(150);
+    pruefe(await a2.p.locator('#uebung-teil').isVisible() && fs1.personen('k1-ab2').filter(x => x.name === 'Ben').length === 1, 'B2: „Ja, das bin ich“ → ein Eintrag');
+    const a3 = await handy();
+    await anmelden(a3.p, 'Ben', 'k2');
+    pruefe(await a3.p.locator('#uebung-teil').isVisible(), 'B2: gleicher Name in der anderen Klasse → keine Rückfrage');
+    for (const h of [a1, a2, a3]) await h.c.close();
+  }
+
   /* ---------------- Teil C: Lehrerseiten ---------------- */
   {
     const ctx = await kontextMitServer({ viewport: { width: 1280, height: 720 } });
@@ -325,7 +302,7 @@ function fortschrittsServer() {
     pruefe((await page.locator('#l-status').innerText()).includes('4 angemeldet'), 'C: Statuszeile');
     await page.screenshot({ path: path.join(__dirname, 'lehrer-ab1.png') });
     // Aktualisierung ohne Neuladen
-    fs1.raeume['k2-ab1']['f'.repeat(32)] = { id: 'neu1', name: 'Paul F.', t: Date.now(), uebungen: { ab1a: { geloest: 12, gesamt: 12, erster: 12, falsch: [], t: Date.now() } } };
+    fs1.setze('k2-ab1', 'Paul F.', { ab1a: { geloest: 12, gesamt: 12, erster: 12, falsch: [], t: Date.now() } });
     await page.waitForTimeout(5600);
     pruefe(/^3 von 5 fertig/.test(await a.locator('.l-zahl').innerText()), 'C: Anzeige aktualisiert sich selbst');
     await a.locator('.l-pille', { hasText: 'Paul F.' }).locator('.l-weg').click({ force: true });
@@ -350,7 +327,7 @@ function fortschrittsServer() {
     await page.click('#l-leeren');
     await page.waitForTimeout(400);
     pruefe(await page.locator('.l-pille').count() === 0, 'C: Liste geleert');
-    pruefe(Object.keys(fs1.raeume['k1-ab1']).length === 1, 'C: Leeren betrifft nur die eigene Klasse');
+    pruefe(fs1.personen('k1-ab1').length === 1, 'C: Leeren betrifft nur die eigene Klasse');
     const breit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     pruefe(breit, 'C: kein waagerechtes Scrollen');
     pruefe(fehler.length === 0, 'Teil C: keine Konsolenfehler / fremden Anfragen: ' + fehler.join(' | '));
@@ -490,10 +467,9 @@ function fortschrittsServer() {
     await c3.close();
 
     // Lehrerseite: Bestleistung neben dem Namen, 🏆 bei der höchsten
-    const ela = Object.values(fs1.raeume['k2-ab3']).find(p => p.name === 'Ela E.');
+    const ela = fs1.L.stand(fs1.raeume['k2-ab3'], Date.now()).eintraege.find(p => p.name === 'Ela E.');
     pruefe(ela && ela.spiel === punkte, 'E: Bestleistung beim Namen gespeichert');
-    fs1.raeume['k2-ab3']['9'.repeat(32)] = { id: 'spitze1', name: 'Tom T.', t: Date.now(), spiel: punkte + 500,
-      uebungen: { ab3a: { geloest: 10, gesamt: 10, erster: 9, neu: 0, falsch: ['4-OK'], t: Date.now() } } };
+    fs1.setze('k2-ab3', 'Tom T.', { ab3a: { geloest: 10, gesamt: 10, erster: 9, neu: 0, falsch: ['4-OK'], t: Date.now() } }, { spiel: { punkte: punkte + 500, t: Date.now() } });
     const c4 = await kontextMitServer({ viewport: { width: 1280, height: 720 } });
     const p4 = await c4.newPage();
     const f4 = [];
@@ -520,7 +496,7 @@ function fortschrittsServer() {
     await p5.goto(basis + 'ab3a.html');
     await anmelden(p5, 'Ida I.', 'k2');
     await loesen(p5, false);
-    delete fs1.raeume['k2-ab3'][Object.keys(fs1.raeume['k2-ab3']).find(g => fs1.raeume['k2-ab3'][g].name === 'Ida I.')];
+    fs1.loesche('k2-ab3', 'Ida I.');
     await p5.click('#spiel-start');
     await p5.click('#knopf-los');
     await p5.waitForFunction(() => window.PflegeSprint.zustand().bildschirm === 'ende', null, { timeout: 30000 });

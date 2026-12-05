@@ -50,59 +50,22 @@
     return k ? k.name : null;
   }
 
-  // ---------- Name, Klasse und Fortschrittsanzeige ----------
-  // Name: „Vorname X.“ – nur nötig, wenn in einstellungen.js eine serverAdresse steht.
-  function normalisiereName(roh) {
-    var t = String(roh || '').replace(/\s+/g, ' ').trim();
-    var m = t.match(/^(.+) (\S)[^ ]*$/); // „Lena Kraus“ wird zu „Lena K.“
-    if (!m) return null;
-    var vor = m[1].charAt(0).toUpperCase() + m[1].slice(1);
-    var name = vor + ' ' + m[2].toUpperCase() + '.';
-    if (name.length > 24 || !/^\p{L}[\p{L}' -]*\p{L} \p{L}\.$/u.test(name)) return null;
-    var flach = name.toLowerCase().replace(/[^\p{L}]/gu, '');
-    var sperr = (E.sperrwoerter || []).some(function (w) { return flach.indexOf(w) >= 0; });
-    return sperr ? null : name;
-  }
-  function geraetId() {
-    var l = lokal(), g = null;
-    try { g = l && l.getItem(GERAET); } catch (e) { g = null; }
-    if (g && /^[a-f0-9]{16,64}$/.test(g)) return g;
-    var b = new Uint8Array(16);
-    try { window.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
-    g = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    try { if (l) l.setItem(GERAET, g); } catch (e) { /* egal */ }
-    return g;
-  }
+  // ---------- Fortschrittsanzeige ----------
+  // Name, Klasse, Anmeldung und Senden übernimmt anmeldung.js (gleiche Datei wie in den KB-I-Apps).
   function gespeichert(schluessel) {
     var l = lokal();
     try { return l ? l.getItem(schluessel) : null; } catch (e) { return null; }
   }
-  var name = SERVER ? normalisiereName(gespeichert(NAME)) : null;
-  var klasse = SERVER ? gespeichert(KLASSE) : null;
-  if (!klasseName(klasse)) klasse = null;
-  var wiederholung = null;
-
-  function sende() {
-    if (!SERVER || !name || !klasse || !U.raum) return;
-    var daten = {
-      raum: klasse + '-' + U.raum, uebung: id, geraet: geraetId(), name: name,
-      geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(), neu: neustarts,
+  var anmeldung = null;
+  function sende() { if (anmeldung) anmeldung.sende(); }
+  function stand() {
+    return {
+      uebung: id, geloest: anzahlGeloest(), gesamt: U.karten.length, erster: anzahlErsterVersuch(), neu: neustarts,
       // je Karte die zuerst gewählte falsche Antwort, z. B. "2-D" (für die Besprechung am Beamer)
       falsch: zustand.map(function (z, i) {
         return z.falsch.length ? U.karten[i].nummer + '-' + z.falsch[0] : '';
       }).filter(function (x) { return x; })
     };
-    var ok = function (r) { if (!r.ok) throw new Error('Status ' + r.status); };
-    try {
-      fetch(SERVER + '/fortschritt', {
-        method: 'POST', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(daten), keepalive: true
-      }).then(ok).catch(spaeter);
-    } catch (e) { spaeter(); }
-  }
-  function spaeter() { // ohne Verbindung: in 10 s noch einmal den aktuellen Stand senden
-    if (wiederholung) return;
-    wiederholung = setTimeout(function () { wiederholung = null; sende(); }, 10000);
   }
 
   // ---------- Zustand ----------
@@ -325,50 +288,12 @@
   kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
   aktualisiere(false);
 
-  // ---------- Namenseingabe mit Klassenwahl ----------
-  function zeigeName() {
-    nameZeile.hidden = false;
-    nameZeile.innerHTML = esc(ersetze(A.nameAnzeige, { x: name, y: klasseName(klasse) })) +
-      ' · <button type="button" class="link-knopf" id="name-aendern">' + esc(A.nameAendern) + '</button>';
-    document.getElementById('name-aendern').addEventListener('click', frageName);
-  }
-  function frageName() {
-    uebungTeil.hidden = true;
-    nameZeile.hidden = true;
-    nameBereich.hidden = false;
-    var klassenHtml = KLASSEN.map(function (k) {
-      return '<label class="klasse-wahl"><input type="radio" name="klasse" value="' + esc(k.kuerzel) + '"' +
-        (k.kuerzel === klasse ? ' checked' : '') + '><span>' + esc(k.name) + '</span></label>';
-    }).join('');
-    nameBereich.innerHTML = '<h2>' + esc(A.nameTitel) + '</h2><p>' + fmt(A.nameText) + '</p>' +
-      '<form id="name-form" novalidate><label for="name-feld" class="unsichtbar">Name</label>' +
-      '<input id="name-feld" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="30" placeholder="' + esc(A.nameBeispiel) + '" value="' + esc(name || '') + '">' +
-      '<fieldset class="klassen"><legend>' + esc(A.klasseFrage) + '</legend>' + klassenHtml + '</fieldset>' +
-      '<p class="name-fehler" id="name-fehler" role="alert" hidden></p>' +
-      '<button type="submit" class="knopf">' + esc(A.nameKnopf) + '</button></form>' +
-      '<p class="hinweis-klein">' + esc(A.nameDatenschutz) + '</p>';
-    var feld = document.getElementById('name-feld');
-    document.getElementById('name-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var n = normalisiereName(feld.value);
-      var gewaehlt = nameBereich.querySelector('input[name=klasse]:checked');
-      var f = document.getElementById('name-fehler');
-      if (!n) { f.textContent = A.nameFehler; f.hidden = false; feld.focus(); return; }
-      if (!gewaehlt || !klasseName(gewaehlt.value)) { f.textContent = A.klasseFehler; f.hidden = false; return; }
-      name = n;
-      klasse = gewaehlt.value;
-      var l = lokal();
-      try { if (l) { l.setItem(NAME, n); l.setItem(KLASSE, klasse); } } catch (e) { /* egal */ }
-      nameBereich.hidden = true;
-      nameBereich.innerHTML = '';
-      uebungTeil.hidden = false;
-      zeigeName();
-      sende();
-    });
-  }
-  if (SERVER) {
-    if (name && klasse) { zeigeName(); sende(); } else { frageName(); }
-  }
+  // ---------- Namenseingabe mit Klassenwahl (anmeldung.js) ----------
+  anmeldung = KB1Anmeldung({
+    server: SERVER, raum: U.raum, texte: A, sperrwoerter: E.sperrwoerter, klassen: KLASSEN,
+    schluessel: { name: NAME, geraet: GERAET, klasse: KLASSE, bestaetigt: PRAEFIX + 'bestaetigt' },
+    bereich: nameBereich, zeile: nameZeile, uebung: uebungTeil, stand: stand
+  });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () { /* egal */ });

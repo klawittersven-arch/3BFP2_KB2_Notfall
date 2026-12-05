@@ -3,10 +3,10 @@
  * sonst die gespeicherte Fassung – Textänderungen kommen so sofort an.
  * Nach größeren Änderungen VERSION erhöhen ('v2', 'v3' …). */
 'use strict';
-var VERSION = 'v18';
+var VERSION = 'v19';
 var CACHE = 'kb2-notfall-' + VERSION;
 var ZEITLIMIT_MS = 4000;
-var DATEIEN = ['./', 'index.html', 'inhalte.js', 'einstellungen.js', 'app.js', 'style.css',
+var DATEIEN = ['./', 'index.html', 'inhalte.js', 'einstellungen.js', 'anmeldung.js', 'app.js', 'style.css',
   'ab1a.html', 'ab1b.html', 'ab2a.html', 'ab2c.html', 'ab2d.html', 'ab3a.html', 'kb2ab02.html', 'kb2ab03.html', 'kb2ab04.html', 'kb2ab05.html', 'kb2ab06.html', 'kb2ab07.html', 'kb2ab08.html', 'kb2ab09.html',
   'spiel.html', 'spiel.js', 'spiel.css', 'pixel.js', 'logo-kbs.png',
   'fall.html', 'fall.js', 'fall.css', 'fall-inhalte.js',

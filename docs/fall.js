@@ -34,22 +34,20 @@
     var flach = String(text).toLowerCase().replace(/[^\p{L}]/gu, '');
     return (E.sperrwoerter || []).some(function (w) { return flach.indexOf(w) >= 0; });
   }
-  function normalisiereName(roh) { // „Lena Kraus“ → „Lena K.“ (wie in den Übungen)
-    var t = String(roh || '').replace(/\s+/g, ' ').trim();
-    var m = t.match(/^(.+) (\S)[^ ]*$/);
-    if (!m) return null;
-    var name = m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2].toUpperCase() + '.';
-    if (name.length > 24 || !/^\p{L}[\p{L}' -]*\p{L} \p{L}\.$/u.test(name)) return null;
-    return gesperrtesWort(name) ? null : name;
+  function normalisiereName(roh) { // „lena“ → „Lena“ · „Lena Kraus“ → „Lena K.“ (wie in den Übungen, anmeldung.js)
+    var name = window.KB1Anmeldung.normalisiere(roh, []);
+    return name && !gesperrtesWort(name) ? name : null;
   }
+  var kennungFall = null;
   function geraetId() {
+    if (kennungFall) return kennungFall;
     var g = holeLokal(GERAET);
-    if (g && /^[a-f0-9]{16,64}$/.test(g)) return g;
+    if (g && /^[a-f0-9]{16,64}$/.test(g)) return (kennungFall = g);
     var b = new Uint8Array(16);
     try { window.crypto.getRandomValues(b); } catch (e) { for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
     g = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     setzeLokal(GERAET, g);
-    return g;
+    return (kennungFall = g);   // bleibt in dieser Seite gleich, auch ohne Speicher
   }
   // Abschnitte des Falltexts zu Absätzen zusammensetzen
   // Jedes Wort des Falltexts wird antippbar (für den Begriffsparkplatz). Der Text selbst bleibt Zeichen für Zeichen gleich.
@@ -780,7 +778,7 @@
       var n = normalisiereName(feld.value);
       var gewaehlt = nameBereich.querySelector('input[name=klasse]:checked');
       var f = document.getElementById('name-fehler');
-      if (!n) { f.textContent = 'Bitte so eingeben: Vorname, Leerzeichen, erster Buchstabe des Nachnamens – z. B. „Lena K.“'; f.hidden = false; feld.focus(); return; }
+      if (!n) { f.textContent = 'Bitte geben Sie Ihren Vornamen ein (nur Buchstaben) – gern mit dem ersten Buchstaben Ihres Nachnamens, z. B. „Lena K.“'; f.hidden = false; feld.focus(); return; }
       if (!gewaehlt || !klasseName(gewaehlt.value)) { f.textContent = 'Bitte wählen Sie Ihre Klasse.'; f.hidden = false; return; }
       var klasseNeu = gewaehlt.value !== klasse;
       name = n;

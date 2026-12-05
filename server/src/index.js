@@ -19,7 +19,7 @@
 //   POST /fall/gruppen  {raum, zuordnung: {kurzId: gruppe}, ersetzen?}  (Lehrerseite: Perspektiven-Gruppen)
 //   GET  /fall/zustand?raum=…&geraet=…  liefert dem Handy zusätzlich seine Gruppe und deren Namen
 
-import { pruefeEintrag, pruefeRaum, pruefeSpiel, aufraeumen, eintragen, spielEintragen, stand, entfernen } from './logik.js';
+import { pruefeEintrag, pruefeRaum, pruefeSpiel, aufraeumen, eintragen, spielEintragen, stand, entfernen, umbauen, leer } from './logik.js';
 import {
   pruefeFallRaum, pruefeId, pruefeAntwort, pruefeText, pruefeSteuerung, pruefeKb, DURCHGAENGE,
   leererFall, fallAufraeumen, fallLeeren, antwortEintragen, textEintragen, textEntfernen, begriffEntfernen, textKb,
@@ -71,6 +71,7 @@ export default {
       const p = pruefeEintrag(d);
       if (p.fehler) return antwort(400, { fehler: p.fehler });
       const r = await anRaum(env, p.eintrag.raum, 'eintragen', p.eintrag);
+      if (r.status === 409) return antwort(409, await r.json());
       return antwort(r.status === 200 ? 204 : 429);
     }
 
@@ -157,13 +158,18 @@ export class Raum {
     this.state = state;
     this.env = env;
     this.daten = null;
+    this.laden = null;
     this.fall = null;     // Fall-Einführung: Steuerung, Namen, Antworten, Texte (12 Stunden)
     this.archiv = null;   // Fall-Einführung: gesicherte Ergebnisse ohne Namen (dauerhaft)
   }
 
-  async lade() {
-    if (this.daten === null) this.daten = (await this.state.storage.get('daten')) || {};
-    return this.daten;
+  // Nur einmal laden – auch wenn nach einem Neustart mehrere Anfragen gleichzeitig kommen
+  // (sonst könnte eine Anfrage die Änderung einer anderen überschreiben). Alte Daten werden umgebaut.
+  lade() {
+    if (!this.laden) {
+      this.laden = this.state.storage.get('daten').then((d) => { this.daten = umbauen(d); return this.daten; });
+    }
+    return this.laden;
   }
 
   async sichere() {
@@ -181,8 +187,10 @@ export class Raum {
     let ergebnis = {};
 
     if (aktion === 'eintragen') {
-      const ok = eintragen(daten, nutzlast, jetzt, () => crypto.randomUUID().replace(/-/g, '').slice(0, 10));
-      if (ok) geaendert = true; else status = 429;
+      const e = eintragen(daten, nutzlast, jetzt, () => crypto.randomUUID().replace(/-/g, '').slice(0, 10));
+      if (e.ok) geaendert = true;
+      else if (e.konflikt) { status = 409; ergebnis = { konflikt: e.konflikt }; }
+      else status = 429;
     } else if (aktion === 'spiel') {
       if (spielEintragen(daten, nutzlast, jetzt)) geaendert = true; else status = 404;
     } else if (aktion === 'stand') {
@@ -190,7 +198,7 @@ export class Raum {
     } else if (aktion === 'entfernen') {
       if (entfernen(daten, nutzlast.id)) geaendert = true;
     } else if (aktion === 'leeren') {
-      for (const g of Object.keys(daten)) delete daten[g];
+      Object.assign(daten, leer());
       geaendert = true;
     } else {
       status = 404;

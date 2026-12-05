@@ -203,9 +203,12 @@ Lernfragen aus SW 6 („Können Sie sie jetzt beantworten?“).
 
 ## So funktioniert eine Übung
 
-- Beim ersten Öffnen geben die SuS **Vorname + Anfangsbuchstaben des Nachnamens** ein („Lena K.“; aus „Lena Kraus“
-  wird automatisch „Lena K.“) und wählen ihre **Klasse** (3BFP2/1 oder 3BFP2/2). Das Handy merkt sich beides
-  für alle Übungen; „ändern“ ist jederzeit möglich.
+- **Name (seit Dezember 2026, `docs/anmeldung.js` – dieselbe Datei wie in den KB-I-Apps):** Die Anweisung bittet um
+  Vorname + ersten Buchstaben des Nachnamens, angenommen wird aber auch **nur der Vorname**. Gibt es den (Vor-)Namen in
+  der Klasse und Übung schon, fragt das Handy „Sind Sie das?“ → Ja = derselbe Eintrag, Nein = Buchstaben des Nachnamens
+  ergänzen. Dazu wählen die SuS wie bisher ihre Klasse.
+- **Ein Eintrag je Name, Stand nie rückwärts:** Der Server führt alles unter dem Namen zusammen (zweiter Browser,
+  Scanner-App, Browser ohne Speicher → kein doppelter Name). Wer fertig war, bleibt fertig – auch nach erneutem Scannen.
 - Karten mit Aussagen, darunter die Antwortknöpfe. **Richtig:** grün mit ✓ und Erklärung. **Falsch:** orange mit ✗ und
   Tipp – die Lösung wird nie verraten. Manche Karten haben zwei richtige Antworten (wie im Erwartungshorizont der KA).
 - Erst wenn alle Karten gelöst sind, erscheint z. B. **„Übung 1 abgeschlossen!“** mit dem Hinweis auf die nächste Aufgabe
