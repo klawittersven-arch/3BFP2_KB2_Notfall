@@ -84,7 +84,10 @@
       // Pokal + Medaillen: die ersten vier, die die Übung ehrlich (✓, nicht ⚠) fertig hatten – nach dem Zeitpunkt „fertig“
       zeilen.filter(function (z) { return z.fertig && !z.klick; })
         .sort(function (a, b) { return ((a.u.fertig || a.u.t || 0) - (b.u.fertig || b.u.t || 0)) || a.p.name.localeCompare(b.p.name, 'de'); })
-        .slice(0, 4).forEach(function (z, i) { z.medaille = MEDAILLE[i]; z.platz = i; });
+        .forEach(function (z, i) {
+          if (i < MEDAILLE.length) { z.medaille = MEDAILLE[i]; z.platz = i; }
+          else z.medaille = '👍'; // alle weiteren, die mit ✓ fertig sind
+        });
       var fertig = zeilen.filter(function (z) { return z.fertig; }).length;
       var dabei = zeilen.filter(function (z) { return z.g > 0 && !z.fertig; }).length;
       var gesamt = zeilen.length;
@@ -113,7 +116,7 @@
         var spielHtml = punkte ? '<span class="l-spiel' + (punkte === spitze ? ' l-spitze' : '') + '">' +
           (punkte === spitze ? '🏆 ' : '🎮 ') + punkte.toLocaleString('de-DE') + '</span>' : '';
         return '<li class="' + art + (neu ? ' l-neu' : '') + '" style="--anteil:' + anteil + '%"' + (titel ? ' title="' + esc(titel) + '"' : '') + '>' +
-          (z.medaille ? '<span class="l-medaille" aria-label="Platz ' + (z.platz + 1) + '">' + z.medaille + '</span>' : '') +
+          (z.medaille ? '<span class="l-medaille" aria-label="' + (z.platz !== undefined ? 'Platz ' + (z.platz + 1) : 'fertig') + '">' + z.medaille + '</span>' : '') +
           '<span class="l-name">' + esc(z.p.name) + '</span><span class="l-stand">' + stand + '</span>' + spielHtml +
           '<button type="button" class="l-weg" data-id="' + esc(z.p.id) + '" data-name="' + esc(z.p.name) + '" aria-label="' + esc(z.p.name) + ' entfernen">×</button></li>';
       }).join('');
@@ -241,7 +244,7 @@
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 = als Erste/r mit ✓ fertig, 🥇🥈🥉 = Platz 2–4. ' +
+      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 = als Erste/r mit ✓ fertig, 🥇🥈🥉 = Platz 2–4, 👍 = ebenfalls mit ✓ fertig. ' +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
