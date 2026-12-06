@@ -86,3 +86,4 @@ code { background: var(--hellblau); padding: 1px 5px; border-radius: 4px; }
 /* Bestleistung im Belohnungsspiel neben dem Namen */
 .l-spiel { font-weight: 700; color: #5A4A00; background: #FFF2C2; border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .l-spiel.l-spitze { background: #F2B600; color: #1A1A1A; }
+.l-medaille { font-size: 1.25em; line-height: 1; margin-right: -2px; }

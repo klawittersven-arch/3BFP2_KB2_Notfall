@@ -9,6 +9,16 @@
   var raum = document.body.getAttribute('data-raum');           // z. B. 'k2-ab1'
   var ab = raum.split('-')[1];                                   // z. B. 'ab1'
   var UEBUNGEN = Object.keys(INHALTE).filter(function (k) { return INHALTE[k].raum === ab; });
+  // ?nur=ab3a (auch mehrere: ?nur=ab3a,ab3b) → nur diese Übung(en) am Beamer zeigen
+  var NUR = (new URLSearchParams(window.location.search).get('nur') || '').split(',')
+    .map(function (s) { return s.trim(); }).filter(function (s) { return UEBUNGEN.indexOf(s) >= 0; });
+  if (NUR.length) {
+    UEBUNGEN = NUR;
+    var kopf = document.querySelector('.l-kopf h1');
+    if (kopf) kopf.textContent = kopf.textContent.split(' – ')[0] + ' – ' + NUR.map(function (k) { return INHALTE[k].titel; }).join(' · ');
+    document.title = (kopf ? kopf.textContent : document.title) + ' · Fortschritt';
+  }
+  var MEDAILLE = ['🥇', '🥈', '🥉'];
   // Gibt es auf diesem Arbeitsblatt eine Übung mit Belohnungsspiel? Dann steht die Bestleistung neben dem Namen.
   var MIT_SPIEL = UEBUNGEN.some(function (k) { return INHALTE[k].belohnungsspiel; });
 
@@ -71,12 +81,18 @@
         var g = u ? Math.min(u.geloest, n) : -1;
         return { p: p, u: u, g: g, fertig: g === n, klick: g === n && u.erster < mind };
       });
+      // Medaillen: die ersten drei, die die Übung ehrlich (✓, nicht ⚠) fertig hatten – nach dem Zeitpunkt „fertig“
+      zeilen.filter(function (z) { return z.fertig && !z.klick; })
+        .sort(function (a, b) { return ((a.u.fertig || a.u.t || 0) - (b.u.fertig || b.u.t || 0)) || a.p.name.localeCompare(b.p.name, 'de'); })
+        .slice(0, 3).forEach(function (z, i) { z.medaille = MEDAILLE[i]; z.platz = i; });
       var fertig = zeilen.filter(function (z) { return z.fertig; }).length;
       var dabei = zeilen.filter(function (z) { return z.g > 0 && !z.fertig; }).length;
       var gesamt = zeilen.length;
       var offen = gesamt - fertig - dabei;
       zeilen.sort(function (a, b) {
         if (a.fertig !== b.fertig) return a.fertig ? -1 : 1;
+        if ((a.platz !== undefined) !== (b.platz !== undefined)) return a.platz !== undefined ? -1 : 1;
+        if (a.platz !== undefined) return a.platz - b.platz;
         if (a.g !== b.g) return b.g - a.g;
         return a.p.name.localeCompare(b.p.name, 'de');
       });
@@ -97,6 +113,7 @@
         var spielHtml = punkte ? '<span class="l-spiel' + (punkte === spitze ? ' l-spitze' : '') + '">' +
           (punkte === spitze ? '🏆 ' : '🎮 ') + punkte.toLocaleString('de-DE') + '</span>' : '';
         return '<li class="' + art + (neu ? ' l-neu' : '') + '" style="--anteil:' + anteil + '%"' + (titel ? ' title="' + esc(titel) + '"' : '') + '>' +
+          (z.medaille ? '<span class="l-medaille" aria-label="Platz ' + (z.platz + 1) + '">' + z.medaille + '</span>' : '') +
           '<span class="l-name">' + esc(z.p.name) + '</span><span class="l-stand">' + stand + '</span>' + spielHtml +
           '<button type="button" class="l-weg" data-id="' + esc(z.p.id) + '" data-name="' + esc(z.p.name) + '" aria-label="' + esc(z.p.name) + ' entfernen">×</button></li>';
       }).join('');
@@ -224,7 +241,7 @@
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet. ' +
+      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🥇🥈🥉 = die ersten drei, die mit ✓ fertig waren. ' +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
