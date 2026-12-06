@@ -18,7 +18,7 @@
     if (kopf) kopf.textContent = kopf.textContent.split(' – ')[0] + ' – ' + NUR.map(function (k) { return INHALTE[k].titel; }).join(' · ');
     document.title = (kopf ? kopf.textContent : document.title) + ' · Fortschritt';
   }
-  var MEDAILLE = ['🥇', '🥈', '🥉'];
+  var MEDAILLE = ['🏆', '🥇', '🥈', '🥉']; // Platz 1 bekommt den Pokal, Platz 2–4 die Medaillen
   // Gibt es auf diesem Arbeitsblatt eine Übung mit Belohnungsspiel? Dann steht die Bestleistung neben dem Namen.
   var MIT_SPIEL = UEBUNGEN.some(function (k) { return INHALTE[k].belohnungsspiel; });
 
@@ -81,10 +81,10 @@
         var g = u ? Math.min(u.geloest, n) : -1;
         return { p: p, u: u, g: g, fertig: g === n, klick: g === n && u.erster < mind };
       });
-      // Medaillen: die ersten drei, die die Übung ehrlich (✓, nicht ⚠) fertig hatten – nach dem Zeitpunkt „fertig“
+      // Pokal + Medaillen: die ersten vier, die die Übung ehrlich (✓, nicht ⚠) fertig hatten – nach dem Zeitpunkt „fertig“
       zeilen.filter(function (z) { return z.fertig && !z.klick; })
         .sort(function (a, b) { return ((a.u.fertig || a.u.t || 0) - (b.u.fertig || b.u.t || 0)) || a.p.name.localeCompare(b.p.name, 'de'); })
-        .slice(0, 3).forEach(function (z, i) { z.medaille = MEDAILLE[i]; z.platz = i; });
+        .slice(0, 4).forEach(function (z, i) { z.medaille = MEDAILLE[i]; z.platz = i; });
       var fertig = zeilen.filter(function (z) { return z.fertig; }).length;
       var dabei = zeilen.filter(function (z) { return z.g > 0 && !z.fertig; }).length;
       var gesamt = zeilen.length;
@@ -241,7 +241,7 @@
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🥇🥈🥉 = die ersten drei, die mit ✓ fertig waren. ' +
+      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 = als Erste/r mit ✓ fertig, 🥇🥈🥉 = Platz 2–4. ' +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
