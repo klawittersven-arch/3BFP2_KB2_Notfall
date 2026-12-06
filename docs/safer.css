@@ -1,0 +1,92 @@
+/* „Das SAFER-Gespräch“ – Ergänzungen zu style.css */
+
+/* ---------- Leiste: Herzen (Vertrauen) und SAFER-Treppe ---------- */
+.sf-leiste {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--rand);
+}
+.sf-leiste[hidden] { display: none; }
+.sf-label { display: block; font-size: 13px; font-weight: 700; color: #3D5257; text-transform: uppercase; letter-spacing: .04em; }
+.sf-herzen { font-size: 24px; letter-spacing: 2px; display: inline-block; }
+.sf-herz-leer { opacity: .55; }
+.sf-weg { animation: sf-wackeln .5s; }
+.sf-dazu { animation: sf-pochen .6s; }
+@keyframes sf-wackeln { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes sf-pochen { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25); } }
+.sf-treppe-box { text-align: right; }
+.sf-treppe { display: inline-flex; align-items: flex-end; gap: 2px; }
+.sf-stufe {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: calc(18px + var(--i) * 5px);
+  border: 2px solid var(--petrol); border-radius: 4px 4px 0 0;
+  font-size: 13px; font-weight: 800; color: var(--petrol); background: #fff;
+}
+.sf-stufe-voll { background: var(--petrol); color: #fff; }
+
+/* ---------- Bühne ---------- */
+.sf-bild { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 12px; border-radius: 14px; border: 3px solid var(--dunkelpetrol); }
+.sf-bild-klein { max-width: 170px; margin-bottom: 10px; }
+.sf-titel { margin: 18px 0 8px; font-size: 21px; color: var(--dunkelpetrol); }
+.sf-text { margin: 0 0 12px; font-size: 18px; }
+.sf-szene { background: var(--hellblau); border-radius: 12px; padding: 12px 14px; }
+.sf-frage { margin: 6px 0 8px; font-weight: 700; color: var(--dunkelpetrol); }
+.sf-antworten { display: grid; gap: 10px; margin-bottom: 16px; }
+.sf-antwort { text-align: left; font-weight: 500; line-height: 1.4; padding: 12px 14px; }
+.sf-regeln { background: #fff; border: 2px solid var(--petrol); border-radius: 12px; padding: 10px 14px; margin: 14px 0; }
+.sf-regeln h2 { margin: 0 0 6px; font-size: 19px; color: var(--dunkelpetrol); }
+.sf-regeln ul { margin: 0; padding-left: 22px; }
+.sf-regeln li { margin: 4px 0; }
+.sf-knopf { width: 100%; margin-top: 6px; }
+
+/* ---------- Reaktion ---------- */
+.sf-sie { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px 12px 12px 2px; background: #fff; border: 2px solid var(--rand); font-size: 17px; }
+.sf-sie-label { font-weight: 800; color: var(--petrol); }
+.sf-reaktion { position: relative; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; font-size: 18px; }
+.sf-reaktion p { margin: 0; }
+.sf-r-plus { background: var(--gruen-hell); border-left: 6px solid var(--gruen); }
+.sf-r-minus { background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); }
+.sf-r-null { background: #F4F6F7; border-left: 6px solid #9AAFB4; }
+.sf-badge { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+.sf-badge.sf-plus { background: #fff; color: var(--gruen); border: 2px solid var(--gruen); }
+.sf-badge.sf-minus { background: #fff; color: var(--bernstein); border: 2px solid var(--bernstein-rand); }
+
+/* ---------- Enden, Abbruch, Rückblick ---------- */
+.sf-offen { padding: 14px 16px; border-radius: 12px; background: var(--bernstein-hell); border: 4px solid var(--bernstein-rand); margin-bottom: 12px; }
+.sf-offen-titel { margin: 0; font-size: 22px; font-weight: 800; color: var(--bernstein); }
+.weiter { margin-bottom: 12px; }
+.weiter .weiter-titel { margin: 0; }
+.sf-hinweis { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: #fff; border: 2px dashed var(--bernstein-rand); }
+.sf-enden { margin: 8px 0 2px; font-size: 19px; font-weight: 800; color: var(--dunkelpetrol); }
+.sf-kollaps { padding: 14px 16px; border-radius: 12px; background: var(--bernstein-hell); border: 4px solid var(--bernstein-rand); margin-bottom: 12px; }
+.sf-kollaps h2 { margin: 0 0 8px; font-size: 21px; color: var(--bernstein); }
+.sf-kollaps p { margin: 0 0 6px; }
+.sf-sie-kurz { font-size: 16px; }
+.sf-details { margin: 0 0 14px; border: 2px solid var(--rand); border-radius: 10px; padding: 0 12px; }
+.sf-details summary { cursor: pointer; padding: 10px 0; min-height: 44px; font-weight: 700; color: var(--dunkelpetrol); }
+.sf-pause { margin: 8px 0 0; font-weight: 700; color: var(--bernstein); }
+.sf-pause-vorbei { color: var(--gruen); }
+.sf-rueckblick { list-style: none; margin: 0 0 16px; padding: 0; }
+.sf-rueckblick li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rand); }
+.sf-rb-stufe {
+  flex: none; width: 32px; height: 32px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; background: var(--petrol);
+}
+.sf-rb-inhalt p { margin: 0 0 4px; }
+.sf-rb-sie { font-size: 16px; }
+.sf-rb-warum { font-size: 16px; color: #2E4146; }
+.sf-rb-minus .sf-rb-stufe { background: var(--bernstein-rand); }
+.sf-rb-null .sf-rb-stufe { background: #9AAFB4; }
+.sf-wirkung { display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.sf-wirkung.sf-plus { color: var(--gruen); border: 1.5px solid var(--gruen); }
+.sf-wirkung.sf-minus { color: var(--bernstein); border: 1.5px solid var(--bernstein-rand); }
+.sf-wirkung.sf-null { color: #5A6E73; border: 1.5px solid #9AAFB4; }
+.sf-merksatz { margin: 8px 0 12px; }
+.sf-safer { margin: 0 0 10px; padding: 0; list-style: none; }
+.sf-safer li { margin: 4px 0; font-weight: 600; }
+.sf-b { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 6px; background: var(--dunkelpetrol); color: #fff; font-weight: 800; margin-right: 6px; }
+
+@media (max-width: 380px) {
+  .sf-stufe { width: 22px; font-size: 12px; }
+  .sf-herzen { font-size: 21px; }
+}

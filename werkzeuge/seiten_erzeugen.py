@@ -1,16 +1,17 @@
 """Erzeugt die Übungsseiten docs/ab1a.html … docs/ab2c.html und die Lehrerseiten (je Klasse und AB) aus Vorlagen,
 dazu die Beamer-Seiten der Fall-Einführung „Zeitlupe“ (lehrer-3bfp2-1-fall.html, lehrer-3bfp2-2-fall.html).
-Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung dazukommt)"""
+Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung dazukommt)
+Das Dialog-Spiel safer.html (raum ab4) hat eine eigene Seite und wird hier nicht erzeugt – nur seine Lehrerseiten."""
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 IDS = ["ab1a", "ab1b", "ab2a", "ab2c", "ab3a", "kb2ab02", "kb2ab03", "kb2ab04", "kb2ab05", "kb2ab06", "kb2ab07", "kb2ab08", "kb2ab09"]
-ABS = {"ab1": "AB 1 – Menschen im Notfall", "ab2": "AB 2 – Psychologische Erste Hilfe",
-       "ab3": "Woche 4 – Informationen geben in Krisen",
-       "kb2w1": "TB 2 neu · Woche 1 – Psychosoziale Unterstützung · Gesprächshemmer",
-       "kb2w2": "TB 2 neu · Woche 2 – Schweigepflicht · Schlechte Nachrichten (SPIKES)",
-       "kb2w3": "TB 2 neu · Woche 3 – Rollenspiele: Notfall begleiten · Angehörigengespräch mit Feedback",
-       "kb2w4": "TB 2 neu · Woche 4 – Belastung der Helfenden und Supervision · Wiederholung im Examensstil"}
+ABS = {"ab1": "KB II – Menschen im Notfall", "ab2": "KB II – Psychologische Erste Hilfe",
+       "ab3": "KB II – Informationen geben in Krisen",
+       "ab4": "KB II – Krisenintervention nach dem SAFER-Modell",
+       "kb2w1": "KB II", "kb2w2": "KB II", "kb2w3": "KB II", "kb2w4": "KB II"}
+# zusätzliche Inhalte-Dateien je Raum (z. B. das Dialog-Spiel „Das SAFER-Gespräch“ in raum ab4)
+EXTRA = {"ab4": ["safer-inhalte.js"]}
 KLASSEN = {"k1": ("3BFP2/1", "3bfp2-1"), "k2": ("3BFP2/2", "3bfp2-2")}
 
 VORLAGE = """<!DOCTYPE html>
@@ -71,7 +72,7 @@ LEHRER = """<!DOCTYPE html>
 <footer class="l-fuss" id="l-fuss"></footer>
 <script src="einstellungen.js"></script>
 <script src="inhalte.js"></script>
-<script src="lehrer.js"></script>
+{extra}<script src="lehrer.js"></script>
 </body>
 </html>
 """
@@ -83,13 +84,13 @@ FALL_LEHRER = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>{titel} · Fall-Einführung (Beamer)</title>
+<title>{titel} · KB II – Reanimation und nicht nur ich war hilflos</title>
 <link rel="stylesheet" href="lehrer.css">
 <link rel="stylesheet" href="lehrer-fall.css">
 </head>
 <body data-raum="{raum}">
 <header class="l-kopf">
-  <h1>{titel} · Fall-Einführung „Reanimation und nicht nur ich war hilflos“</h1>
+  <h1>{titel} · KB II – Reanimation und nicht nur ich war hilflos</h1>
   <p id="l-status" class="l-status" role="status"></p>
 </header>
 <main id="z-buehne" class="z-buehne"></main>
@@ -108,7 +109,8 @@ lehrerseiten = []
 for kk, (kname, kdatei) in KLASSEN.items():
     for ab, titel in ABS.items():
         datei = f"lehrer-{kdatei}-{ab}.html"
-        (DOCS / datei).write_text(LEHRER.replace("{raum}", f"{kk}-{ab}").replace("{titel}", f"{kname} · {titel}"), encoding="utf-8")
+        extra = "".join(f'<script src="{d}"></script>\n' for d in EXTRA.get(ab, []))
+        (DOCS / datei).write_text(LEHRER.replace("{raum}", f"{kk}-{ab}").replace("{titel}", f"{kname} · {titel}").replace("{extra}", extra), encoding="utf-8")
         lehrerseiten.append(datei)
 for kk, (kname, kdatei) in KLASSEN.items():
     datei = f"lehrer-{kdatei}-fall.html"

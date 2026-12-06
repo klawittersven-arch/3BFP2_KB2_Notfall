@@ -24,6 +24,17 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 |---|---|---|
 | Informationen geben in Krisen (raum `ab3`) | Übung (für die Schnellen): Hilfreich oder ungünstig? | `…/ab3a.html` |
 
+## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
+
+Zum AB „Krisenintervention nach dem SAFER-Modell“ (Teil 2, Kasten „Für die Schnellen“): `…/safer.html`, QR-Code `qr/qr_safer.png`.
+Die SuS führen ein Gespräch mit Herrn Brandt (Angehöriger, seine Frau hat sich verschluckt) und wählen in jeder Szene, was sie sagen.
+Es gibt mehrere Wege und drei Enden (stabil · Weitervermittlung · „zu schnell fertig“). Herzen = Vertrauen: Start mit 1, höchstens 3,
++1 für hilfreiche, −1 für grobe Fehler; ohne Herz bricht Herr Brandt ab, Neustart nach 15 s Pause. Am Ende ein Rückblick mit Erklärungen.
+Alle Texte und der Gesprächsbaum stehen in `docs/safer-inhalte.js`, die Bilder in `docs/bilder/safer/`.
+Lehrerseiten: **3BFP2/1:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-1-ab4.html ·
+**3BFP2/2:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-2-ab4.html
+(✓ 🏁2 = gutes Ende erreicht, 2 von 3 Enden gefunden · Stufe 3/5 = dabei · ↺ = Gespräch abgebrochen).
+
 ## TB 2 neu ab KW 49 (Klausur am 12.01.2027) – Woche 1
 
 Neue, kürzere Arbeitsblätter (je 45 min). Die Handy-Übungen sind nur **„Für die Schnellen“** (freiwillig) –

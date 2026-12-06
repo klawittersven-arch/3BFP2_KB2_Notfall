@@ -92,7 +92,8 @@
     var spitze = MIT_SPIEL ? Math.max.apply(null, [0].concat(leute.map(function (p) { return Number(p.spiel) || 0; }))) : 0;
     inhalt.innerHTML = UEBUNGEN.map(function (uid) {
       var U = INHALTE[uid];
-      var n = U.karten.length;
+      var DIALOG = U.art === 'dialog';   // „Das SAFER-Gespräch“: Stufen statt Karten, Enden statt „erster Versuch“
+      var n = U.gesamt || U.karten.length;
       var mind = U.mindestens || 0;
       var zeilen = leute.map(function (p) {
         var u = (p.uebungen || {})[uid];
@@ -120,12 +121,15 @@
         var erster = z.u ? Math.min(z.u.erster, n) : 0;
         var neu = z.u && z.u.neu ? z.u.neu : 0;
         // fertig: ✓ bzw. ⚠ mit der Zahl der Karten, die beim ERSTEN Versuch richtig waren; sonst: gelöst/gesamt
-        var stand = z.fertig ? (z.klick ? '⚠ ' : '✓ ') + erster + '/' + n : (z.g >= 0 ? z.g + '/' + n : '–');
+        var stand = DIALOG ? (z.fertig ? '✓ 🏁' + erster : (z.g >= 0 ? 'Stufe ' + z.g + '/' + n : '–')) :
+          (z.fertig ? (z.klick ? '⚠ ' : '✓ ') + erster + '/' + n : (z.g >= 0 ? z.g + '/' + n : '–'));
         if (neu) stand += ' ↺' + (neu > 1 ? neu : '');
         var punkte = MIT_SPIEL ? Number(z.p.spiel) || 0 : 0;
-        var titel = (z.fertig ? 'fertig – beim ersten Versuch richtig: ' + erster + ' von ' + n :
-          (z.g >= 0 ? 'dabei – gelöst: ' + z.g + ' von ' + n : 'noch nicht begonnen')) +
-          (neu ? ' · ' + neu + (U.herzen ? '× neu gestartet (keine Herzen mehr oder zu schnell geklickt)' : '× wegen zu schneller Fehler neu gestartet') : '') +
+        var titel = (DIALOG ? (z.fertig ? 'fertig – gutes Ende erreicht, gefundene Enden: ' + erster :
+          (z.g >= 0 ? 'dabei – SAFER-Stufen geschafft: ' + z.g + ' von ' + n : 'noch nicht begonnen')) :
+          (z.fertig ? 'fertig – beim ersten Versuch richtig: ' + erster + ' von ' + n :
+          (z.g >= 0 ? 'dabei – gelöst: ' + z.g + ' von ' + n : 'noch nicht begonnen'))) +
+          (neu ? ' · ' + neu + (DIALOG ? '× Gespräch abgebrochen (keine Herzen mehr)' : (U.herzen ? '× neu gestartet (keine Herzen mehr oder zu schnell geklickt)' : '× wegen zu schneller Fehler neu gestartet')) : '') +
           (punkte ? ' · Bestleistung im Spiel: ' + punkte + (punkte === spitze ? ' (höchste der Klasse)' : '') : '');
         // Bestleistung im Belohnungsspiel (🏆 = höchste der Klasse)
         var spielHtml = punkte ? '<span class="l-spiel' + (punkte === spitze ? ' l-spitze' : '') + '">' +
@@ -153,11 +157,12 @@
       var liste = Object.keys(zaehler).map(function (nr) { return zaehler[nr]; })
         .sort(function (a, b) { return b.anzahl - a.anzahl || a.nr - b.nr; });
       fehlerJeUebung[uid] = liste;
-      var oftHtml = liste.length ? '<h3>Oft falsch beim ersten Versuch <span class="l-klein">– antippen zum Besprechen</span></h3><ol class="l-oft">' +
+      var oftHtml = liste.length ? '<h3>' + (DIALOG ? 'Diese Antworten kosteten oft Vertrauen' : 'Oft falsch beim ersten Versuch') +
+        ' <span class="l-klein">– antippen zum Besprechen</span></h3><ol class="l-oft">' +
         liste.slice(0, 3).map(function (o, i) {
           var karte = U.karten.filter(function (k) { return k.nummer === o.nr; })[0];
           return '<li><button type="button" class="l-oft-knopf" data-uebung="' + uid + '" data-index="' + i + '">' +
-            '<strong>Karte ' + o.nr + ' · ' + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 90)) + '</button></li>';
+            '<strong>' + (DIALOG ? 'Szene ' : 'Karte ') + o.nr + ' · ' + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 90)) + '</button></li>';
         }).join('') + '</ol>' : '';
       var proz = function (x) { return gesamt ? (100 * x / gesamt) : 0; };
       return '<section class="l-karte" data-uebung="' + uid + '">' +
@@ -208,7 +213,11 @@
     var o = liste[index];
     var k = U.karten.filter(function (x) { return x.nummer === o.nr; })[0];
     if (!k) return;
-    var richtige = Array.isArray(k.richtig) ? k.richtig : [k.richtig];
+    var DIALOG = U.art === 'dialog';
+    // Dialog: jede Szene hat eigene Antworten; „richtig“ = alle hilfreichen (wert > 0)
+    var knoepfeListe = k.antworten ? k.antworten.map(function (a) { return { kuerzel: a.kuerzel, text: a.text }; }) : U.knoepfe;
+    var richtige = k.antworten ? k.antworten.filter(function (a) { return a.wert > 0; }).map(function (a) { return a.kuerzel; })
+      : (Array.isArray(k.richtig) ? k.richtig : [k.richtig]);
     if (!ansicht) {
       ansicht = document.createElement('div');
       ansicht.className = 'l-besprechen';
@@ -219,19 +228,20 @@
     }
     ansicht.setAttribute('data-uebung', uid);
     ansicht.setAttribute('data-index', index);
-    var knoepfe = U.knoepfe.map(function (b) {
+    var knoepfe = knoepfeListe.map(function (b) {
       var n = o.wahl[b.kuerzel] || 0;
       var istRichtig = richtige.indexOf(b.kuerzel) >= 0;
       return '<div class="l-b-antwort' + (istRichtig ? ' l-b-loesung' : '') + (n ? ' l-b-gewaehlt' : '') + '">' +
         '<span class="l-b-text">' + esc(b.text) + '</span>' +
-        '<span class="l-b-zahl">' + (n ? n + '× zuerst gewählt' : '') + '</span></div>';
+        '<span class="l-b-zahl">' + (n ? n + (DIALOG ? '× gewählt' : '× zuerst gewählt') : '') + '</span></div>';
     }).join('');
-    var gewaehlt = U.knoepfe.filter(function (b) { return o.wahl[b.kuerzel]; });
+    var gewaehlt = knoepfeListe.filter(function (b) { return o.wahl[b.kuerzel]; });
     var frage = gewaehlt.length === 1 ? 'Was spricht für „' + gewaehlt[0].text + '“ – und was dagegen?' :
       'Was spricht für die gewählten Antworten – und was dagegen?';
-    var erklaerung = typeof k.erklaerung === 'object' ? (k.erklaerung[richtige[0]] || '') : (k.erklaerung || '');
-    ansicht.innerHTML = '<div class="l-b-kopf"><span>' + esc(U.titel) + ' · Karte ' + o.nr + ' · beim ersten Versuch ' +
-      o.anzahl + '× falsch</span><button type="button" class="l-knopf l-zweit" id="l-b-zu">Schließen</button></div>' +
+    var erklaerung = k.antworten ? k.antworten.filter(function (a) { return a.wert > 0; }).map(function (a) { return a.warum; }).join(' ') :
+      (typeof k.erklaerung === 'object' ? (k.erklaerung[richtige[0]] || '') : (k.erklaerung || ''));
+    ansicht.innerHTML = '<div class="l-b-kopf"><span>' + esc(U.titel) + (DIALOG ? ' · Szene ' + o.nr + ' · ' + o.anzahl + '× Vertrauen verloren' :
+      ' · Karte ' + o.nr + ' · beim ersten Versuch ' + o.anzahl + '× falsch') + '</span><button type="button" class="l-knopf l-zweit" id="l-b-zu">Schließen</button></div>' +
       '<p class="l-b-aussage">' + fmt(k.text) + '</p>' +
       '<div class="l-b-knoepfe">' + knoepfe + '</div>' +
       '<p class="l-b-frage">' + esc(frage) + '</p>' +
@@ -239,8 +249,8 @@
       fmt(erklaerung) + '</div>' +
       '<div class="l-b-leiste">' +
       '<button type="button" class="l-knopf" id="l-b-auf">Auflösen</button>' +
-      (index > 0 ? '<button type="button" class="l-knopf l-zweit" id="l-b-zurueck">← Vorherige Karte</button>' : '') +
-      (index < liste.length - 1 ? '<button type="button" class="l-knopf l-zweit" id="l-b-weiter">Nächste Karte →</button>' : '') +
+      (index > 0 ? '<button type="button" class="l-knopf l-zweit" id="l-b-zurueck">← Vorherige ' + (DIALOG ? 'Szene' : 'Karte') + '</button>' : '') +
+      (index < liste.length - 1 ? '<button type="button" class="l-knopf l-zweit" id="l-b-weiter">Nächste ' + (DIALOG ? 'Szene' : 'Karte') + ' →</button>' : '') +
       '</div>';
     document.getElementById('l-b-zu').addEventListener('click', schliesse);
     document.getElementById('l-b-auf').addEventListener('click', aufloesen);
@@ -271,10 +281,14 @@
     else if (ev.key === 'ArrowLeft' && document.getElementById('l-b-zurueck')) besprechen(uid, i - 1);
   }
 
+  var NUR_DIALOG = UEBUNGEN.every(function (k) { return INHALTE[k].art === 'dialog'; });
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
-      '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ' +
+      '<p class="l-hinweis">' + (NUR_DIALOG
+        ? '✓ 🏁2 = fertig (gutes Ende erreicht), 2 von 3 Enden gefunden · Stufe 3/5 = dabei, bis zum dritten SAFER-Schritt gekommen · ' +
+          '↺ = Gespräch abgebrochen (keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). '
+        : '✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
+          'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ') +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
