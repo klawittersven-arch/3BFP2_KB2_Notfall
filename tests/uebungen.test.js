@@ -5,7 +5,8 @@
  * Teil B: mit Fortschrittsanzeige – Namenseingabe mit Klassenwahl, Senden des Fortschritts (nachgebildeter Server).
  * Teil C: Lehrerseiten je Klasse – Anzeige der Namen und Zahlen, Besprechen, Entfernen, Leeren.
  * Teil D: Schutz gegen Durchklicken – Sperre nach Fehler, Neustart bei zu schnellen Fehlern, ↺ auf der Lehrerseite.
- * Teil E: Belohnungsspiel nach Übung ab3a – Freischaltung, Spiel, Bestleistung auf der Lehrerseite neben dem Namen.
+ * Teil E: ab3a ohne Belohnungsspiel; dann die Spiel-Technik (im Test zu ab3a dazugeschaltet) – Freischaltung, Spiel,
+ *         Bestleistung auf der Lehrerseite neben dem Namen.
  * In Teil A–C sind Sperre und Neustart ausgeschaltet (sonst würden die schnellen Testklicks sie auslösen). */
 const { chromium } = require('playwright');
 const http = require('http');
@@ -405,9 +406,19 @@ const fortschrittsServer = require('./server-nachbau');
     await c2.close();
   }
 
-  /* ---------------- Teil E: Belohnungsspiel nach ab3a ---------------- */
+  /* ---------------- Teil E: Belohnungsspiel (ab3a: ausgeschaltet; Technik im Test dazugeschaltet) ---------------- */
   {
     const U = I.ab3a;
+    // Im Test wird das Spiel zu ab3a dazugeschaltet, damit die Spiel-Technik geprüft bleibt.
+    async function kontextMitSpiel(optionen) {
+      const ctx = await kontextMitServer(Object.assign({ serviceWorkers: 'block' }, optionen));
+      await ctx.route('**/inhalte.js', async route => {
+        const antwort = await route.fetch();
+        const text = (await antwort.text()) + '\nINHALTE.ab3a.belohnungsspiel = true;\n';
+        await route.fulfill({ response: antwort, body: text });
+      });
+      return ctx;
+    }
     const loesen = async (page, mitFehler) => {
       const karten = page.locator('.karte');
       for (let i = 0; i < U.karten.length; i++) {
@@ -422,7 +433,27 @@ const fortschrittsServer = require('./server-nachbau');
         await karten.nth(i).locator(`button[data-kuerzel="${richtige[0]}"]`).click();
       }
     };
-    const ctx = await kontextMitServer({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    // Echte Einstellung: ab3a ohne Belohnungsspiel
+    pruefe(U.belohnungsspiel !== true, 'E: ab3a hat kein Belohnungsspiel (inhalte.js)');
+    const c0 = await kontextMitServer({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const p0 = await c0.newPage();
+    const f0 = [];
+    beobachte(p0, f0, SERVER);
+    await p0.goto(basis + 'ab3a.html');
+    await anmelden(p0, 'Olaf O.', 'k2');
+    await loesen(p0, false);
+    pruefe((await p0.locator('#merksatz-bereich').innerText()).includes('Wichtigste') && await p0.locator('.belohnung').count() === 0 &&
+      await p0.locator('#spiel-start').count() === 0, 'E: ab3a gelöst → Merksatz, aber kein Spiel-Knopf');
+    await p0.goto(basis + 'spiel.html?ab=ab3a');
+    pruefe(await p0.locator('#knopf-los').count() === 0 && (await p0.locator('#panel').innerText()).includes('QR-Code'), 'E: spiel.html?ab=ab3a → kein Spiel');
+    await p0.goto(basis + 'lehrer-3bfp2-2-ab3.html');
+    await p0.waitForSelector('.l-karte');
+    pruefe(!(await p0.locator('#l-fuss').innerText()).includes('Belohnungsspiel'), 'E: Lehrerseite ab3 ohne Hinweis auf das Spiel');
+    pruefe(f0.length === 0, 'Teil E (ohne Spiel): keine Konsolenfehler: ' + f0.join(' | '));
+    fs1.loesche('k2-ab3', 'Olaf O.');
+    await c0.close();
+
+    const ctx = await kontextMitSpiel({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     const fehler = [];
     beobachte(page, fehler, SERVER);
@@ -475,7 +506,7 @@ const fortschrittsServer = require('./server-nachbau');
     await ctx.close();
 
     // Durchgeklickt → keine Belohnung, Spiel bleibt gesperrt
-    const c3 = await kontextMitServer({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const c3 = await kontextMitSpiel({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
     const p3 = await c3.newPage();
     await p3.goto(basis + 'ab3a.html');
     await anmelden(p3, 'Max M.', 'k2');
@@ -493,7 +524,7 @@ const fortschrittsServer = require('./server-nachbau');
     const ela = fs1.L.stand(fs1.raeume['k2-ab3'], Date.now()).eintraege.find(p => p.name === 'Ela E.');
     pruefe(ela && ela.spiel === punkte, 'E: Bestleistung beim Namen gespeichert');
     fs1.setze('k2-ab3', 'Tom T.', { ab3a: { geloest: 10, gesamt: 10, erster: 9, neu: 0, falsch: ['4-OK'], t: Date.now() } }, { spiel: { punkte: punkte + 500, t: Date.now() } });
-    const c4 = await kontextMitServer({ viewport: { width: 1280, height: 720 } });
+    const c4 = await kontextMitSpiel({ viewport: { width: 1280, height: 720 } });
     const p4 = await c4.newPage();
     const f4 = [];
     beobachte(p4, f4, SERVER);
@@ -514,7 +545,7 @@ const fortschrittsServer = require('./server-nachbau');
     await c4.close();
 
     // Name nicht (mehr) auf der Liste (z. B. nach „Liste leeren“) → Hinweis statt Fehler
-    const c5 = await kontextMitServer({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+    const c5 = await kontextMitSpiel({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
     const p5 = await c5.newPage();
     await p5.goto(basis + 'ab3a.html');
     await anmelden(p5, 'Ida I.', 'k2');

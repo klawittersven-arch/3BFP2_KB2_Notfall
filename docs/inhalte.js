@@ -531,9 +531,9 @@ var INHALTE = {
   ab3a: {
     ab: 'Informationen geben in Krisen',
     raum: 'ab3',
-    // Wer die Übung löst (nicht durchklickt), darf zur Belohnung „Notfall-Run!“ spielen.
-    // Die Bestleistung erscheint auf der Lehrerseite neben dem Namen. false = kein Spiel.
-    belohnungsspiel: true,
+    // Belohnungsspiel „Notfall-Run!“ seit 06.12.2026 ausgeschaltet (Wunsch der Lehrkraft).
+    // true = wer die Übung löst (nicht durchklickt), darf spielen; Bestleistung auf der Lehrerseite.
+    belohnungsspiel: false,
     titel: 'Übung: Hilfreich oder ungünstig?',
     anweisung: 'Das sagen oder tun Pflegende bei Angehörigen in einer Krise. Ist das **hilfreich**? Oder gegen welche **Regel** verstößt es?',
     knoepfe: [

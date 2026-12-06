@@ -69,10 +69,13 @@ erweitert (`k1-kb2w1` … `k2-kb2w9` und `k1-kb1w1` … `k2-kb1w9`); nach dem Zu
 den Worker automatisch. Weitere Wochen: Übung in `inhalte.js` mit `raum: 'kb2w2'` usw. ergänzen, Kennung und Woche in
 `werkzeuge/seiten_erzeugen.py` (`IDS`, `ABS`) eintragen, Skript ausführen, `docs/sw.js` anpassen.
 
-### Belohnungsspiel „Notfall-Run!“ (nach der Übung `ab3a`)
+### Belohnungsspiel „Notfall-Run!“ (zurzeit an keiner Übung)
+
+Seit 06.12.2026 ist das Spiel bei „Hilfreich oder ungünstig?“ (`ab3a`) ausgeschaltet (`belohnungsspiel: false`).
+Die Technik bleibt im Repository und wird im Test weiter geprüft. So funktioniert es, wenn man es wieder anhängt:
 
 - Wer die Übung **ehrlich löst** (nicht durchklickt), sieht unter „Das Wichtigste in Kürze“ den Kasten
-  „Super gemacht! Zur Belohnung …“ mit dem Knopf **🎮 Jetzt spielen** → `spiel.html?ab=ab3a`.
+  „Super gemacht! Zur Belohnung …“ mit dem Knopf **🎮 Jetzt spielen** → `spiel.html?ab=<übung>`.
   Es ist der Endless Runner „Diabetes Run!“ aus dem AB zur Beratung (Repository `kb2-beratung`) mit derselben
   Pixel-Krankenschwester – neu gestaltet für den Themenblock Notfall: Notfallkoffer, Defi-Koffer, Leitkegel und
   Notfallwagen überspringen, unter Rauch ducken („Rauch steigt nach oben“), Doppelsprung über den Rettungswagen („112“),
@@ -282,7 +285,7 @@ Die Arbeitsblätter und Lösungen liegen bewusst **nicht** in diesem Repository,
 
 - `node tests/uebungen.test.js` prüft mit Playwright alle Übungen in Handygröße (360 px), Namenseingabe mit
   Klassenwahl, Senden des Fortschritts, Schutz gegen Durchklicken, die Lehrerseiten je Klasse und das Belohnungsspiel
-  (Freischaltung, Lauf, Bestleistung neben dem Namen) – mit nachgebildetem Server.
+  (Freischaltung, Lauf, Bestleistung neben dem Namen; im Test zu `ab3a` dazugeschaltet) – mit nachgebildetem Server.
 - `node tests/fall.test.js` prüft die Fall-Einführung: Falltext unverändert (Prüfsumme), Ablauf mit Beamer und zwei Handys
   mit dem echten Worker (Kaltstart, Vorstellung, Ampel, Auflösen, Zurückspulen, Perspektiven mit KB, Begriffsparkplatz, Sichern, SW 13 mit Vergleich).
 - `cd server && node test/worker.test.js` prüft den Worker (Eingabeprüfung, Klassen-Räume, Entfernen, Leeren,
