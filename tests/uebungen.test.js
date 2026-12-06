@@ -119,6 +119,24 @@ const fortschrittsServer = require('./server-nachbau');
       await page.click('#noch-einmal');
       pruefe((await page.locator('#fortschritt-text').innerText()).startsWith('0 von'), `${id}: Zurücksetzen`);
 
+      if (U.herzen) {
+        // Übung mit Herzen: der letzte Fehler startet neu – Karten bleiben 15 s gesperrt (auch nach Neuladen)
+        pruefe((await page.locator('.herz-leiste .herz:not(.herz-weg)').count()) === U.herzen && /15 Sekunden Pause/.test(await page.locator('.herz-leiste').innerText()),
+          `${id}: ${U.herzen} Herzen, Hinweis auf 15 Sekunden Pause`);
+        let fehlerZahl = 0;
+        for (let i = 0; i < U.karten.length && fehlerZahl < U.herzen; i++) {
+          const falsch = U.knoepfe.map(x => x.kuerzel).find(b => ![].concat(U.karten[i].richtig).includes(b));
+          await karten.nth(i).locator(`button[data-kuerzel="${falsch}"]`).click();
+          fehlerZahl++;
+        }
+        const hinweisText = await page.locator('#zu-schnell').innerText();
+        pruefe(/Keine Herzen mehr/.test(hinweisText) && /in 1[45] Sekunden neu beginnen/.test(hinweisText) &&
+          await karten.nth(0).locator('button[data-kuerzel]').first().isDisabled() && (await page.locator('#fortschritt-text').innerText()).startsWith('0 von'),
+          `${id}: ${U.herzen}. Fehler → von vorn, Karten 15 s gesperrt (Countdown)`);
+        await page.reload();
+        pruefe(await karten.nth(0).locator('button[data-kuerzel]').first().isDisabled() && /Keine Herzen mehr/.test(await page.locator('#zu-schnell').innerText()),
+          `${id}: Neuladen kürzt die Pause nicht ab`);
+      } else {
       for (let i = 0; i < U.karten.length; i++) {
         const richtige = [].concat(U.karten[i].richtig);
         for (const b of U.knoepfe.map(x => x.kuerzel)) {
@@ -129,6 +147,7 @@ const fortschrittsServer = require('./server-nachbau');
         await karten.nth(i).locator(`button[data-kuerzel="${richtige[0]}"]`).click();
       }
       pruefe((await bereich.innerText()).includes('nicht einfach durchklicken'), `${id}: Durchklicken erkannt`);
+      }
       pruefe(await page.locator('a[href]').count() === 0, `${id}: keine Links zu anderen Seiten`);
       const breit = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
       pruefe(breit, `${id}: kein waagerechtes Scrollen bei 360 px`);

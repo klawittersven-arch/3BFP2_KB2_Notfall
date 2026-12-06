@@ -125,7 +125,7 @@
         var punkte = MIT_SPIEL ? Number(z.p.spiel) || 0 : 0;
         var titel = (z.fertig ? 'fertig – beim ersten Versuch richtig: ' + erster + ' von ' + n :
           (z.g >= 0 ? 'dabei – gelöst: ' + z.g + ' von ' + n : 'noch nicht begonnen')) +
-          (neu ? ' · ' + neu + '× wegen zu schneller Fehler neu gestartet' : '') +
+          (neu ? ' · ' + neu + (U.herzen ? '× neu gestartet (keine Herzen mehr oder zu schnell geklickt)' : '× wegen zu schneller Fehler neu gestartet') : '') +
           (punkte ? ' · Bestleistung im Spiel: ' + punkte + (punkte === spitze ? ' (höchste der Klasse)' : '') : '');
         // Bestleistung im Belohnungsspiel (🏆 = höchste der Klasse)
         var spielHtml = punkte ? '<span class="l-spiel' + (punkte === spitze ? ' l-spitze' : '') + '">' +
@@ -274,7 +274,7 @@
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ' +
+      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ' +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {

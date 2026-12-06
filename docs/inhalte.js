@@ -70,6 +70,12 @@ var INHALTE = {
     // Neustart, wenn in kurzer Zeit zu viele falsche Antworten kommen
     zuSchnellTitel: 'Zu schnell geklickt!',
     zuSchnellText: 'Sie haben in kurzer Zeit mehrere falsche Antworten gegeben. Lesen Sie jede Karte in Ruhe – die Übung beginnt von vorn.',
+    // Herzen (nur bei Übungen mit „herzen: …“): jeder Fehler kostet ein Herz ({x} = Anzahl Herzen, {s} = Sekunden Pause)
+    herzenText: 'Jeder Fehler kostet ein Herz. Sind alle weg, beginnt die Übung von vorn – nach {s} Sekunden Pause.',
+    herzenWegTitel: 'Keine Herzen mehr!',
+    herzenWegText: 'Sie hatten {x} Fehler. Lesen Sie jede Karte genau und überlegen Sie, bevor Sie antworten – die Übung beginnt von vorn.',
+    herzenPauseText: 'Pause: Sie können in {s} Sekunden neu beginnen. Lesen Sie die Karten in Ruhe.',
+    herzenPauseVorbei: 'Jetzt können Sie neu beginnen.',
     // Überschrift nach dem Lösen ({x} = „Übung 1“ usw. – der Teil des Titels vor dem Doppelpunkt)
     fertigTitel: '{x} abgeschlossen!',
 
@@ -475,6 +481,7 @@ var INHALTE = {
       ]
     },
     mindestens: 8,
+    herzen: 4,   // 12 Karten mit je 5 Knöpfen: 3 Fehler sind frei, der 4. startet die Übung neu (nach 15 s Pause)
     karten: [
       { nummer: 1, text: 'Zu Herrn Weber nach dem Unfall an der Säge: „Ich bin Lena von der Pflege. Ich bleibe bei Ihnen. Der Rettungsdienst kommt.“', richtig: 'OK',
         erklaerung: '**Hilft – Basisregel 1:** Sie stellt sich vor, bleibt da und sagt, dass Hilfe kommt. Herr Weber ist nicht allein und weiß, was passiert.',

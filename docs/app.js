@@ -1,4 +1,5 @@
 /* Programmlogik der Übungen (Zuordnen mit sofortiger Rückmeldung).
+ * Gleiche Technik wie in 3BFP2-kb1-notfall/docs/tb2/app.js (dort nur andere Speicher-Schlüssel) – Änderungen in beiden halten.
  * Alle Texte stehen in inhalte.js – hier muss für Textänderungen nichts angepasst werden. */
 (function () {
   'use strict';
@@ -7,12 +8,15 @@
   var E = window.EINSTELLUNGEN || {};
   var id = document.body.getAttribute('data-uebung');
   var U = INHALTE[id];
+  // Speicher je Übung ('kb2-notfall-…'); Name, Klasse und Geräte-Kennung nutzen auch die KB-I-Übungen
+  // (gleiche Adresse klawittersven-arch.github.io) – wer sich dort angemeldet hat, muss nichts neu eingeben.
   var PRAEFIX = 'kb2-notfall-';
+  var GEMEINSAM = PRAEFIX;
   var SPEICHER = PRAEFIX + id;
   var GELOEST = PRAEFIX + 'geloest';
-  var NAME = PRAEFIX + 'name';
-  var KLASSE = PRAEFIX + 'klasse';
-  var GERAET = PRAEFIX + 'geraet';
+  var NAME = GEMEINSAM + 'name';
+  var KLASSE = GEMEINSAM + 'klasse';
+  var GERAET = GEMEINSAM + 'geraet';
   var SERVER = String(E.serverAdresse || '').replace(/\/+$/, '');
   var KLASSEN = E.klassen || [];
   // Gegen Durchklicken (Werte in einstellungen.js)
@@ -22,6 +26,10 @@
   var ZS_MS = 1000 * (typeof ZS.sekunden === 'number' ? ZS.sekunden : 10);
   var NEUSTARTS = PRAEFIX + id + '-neustarts';
   var FEHLERZEITEN = SPEICHER + '-fehlerzeiten';
+  // Pause nach dem letzten Herz (einstellungen.js „herzenPauseSekunden“); steht im localStorage,
+  // damit Neuladen oder ein neuer Tab die Pause nicht abkürzt
+  var PAUSE_MS = 1000 * (typeof E.herzenPauseSekunden === 'number' ? Math.max(0, E.herzenPauseSekunden) : 15);
+  var PAUSE = SPEICHER + '-pause';
 
   // ---------- Hilfsfunktionen ----------
   function esc(s) {
@@ -76,7 +84,17 @@
   if (!zustand || zustand.length !== U.karten.length) zustand = leererZustand();
   var fehlerZeiten = lade(FEHLERZEITEN) || [];
   var neustarts = Math.min(99, Math.max(0, Number(gespeichert(NEUSTARTS)) || 0));
+  // Herzen (optional, „herzen: 3“ in inhalte.js): jeder Fehler kostet ein Herz; das letzte Herz → sofort von vorn
+  var HERZEN = Math.max(0, Number(U.herzen) || 0);
+  var HERZ_SPEICHER = SPEICHER + '-herzen';
+  var herzen = HERZEN;
+  if (HERZEN) { var hz = lade(HERZ_SPEICHER); if (typeof hz === 'number' && hz > 0 && hz <= HERZEN) herzen = hz; }
   function gesperrt(z) { return !z.geloest && z.sperreBis && Date.now() < z.sperreBis; }
+  function pauseRest() { // Millisekunden bis zum Ende der Pause, 0 = keine Pause
+    var bis = Number(lade(PAUSE, lokal())) || 0, rest = bis - Date.now();
+    return rest > 0 ? Math.min(rest, PAUSE_MS) : 0;
+  }
+  function pauseSekunden() { return Math.ceil(pauseRest() / 1000); }
 
   // ---------- Seite aufbauen ----------
   document.title = U.titel + ' – ' + A.kopfzeile;
@@ -91,6 +109,21 @@
   zuSchnellEl.setAttribute('role', 'alert');
   zuSchnellEl.hidden = true;
   document.getElementById('uebung-teil').insertBefore(zuSchnellEl, document.getElementById('anweisung'));
+  var herzLeiste = null;
+  if (HERZEN) {
+    herzLeiste = document.createElement('div');
+    herzLeiste.className = 'herz-leiste';
+    document.getElementById('uebung-teil').insertBefore(herzLeiste, zuSchnellEl);
+  }
+  function zeichneHerzen(wackeln) {
+    if (!herzLeiste) return;
+    var h = '';
+    for (var x = 0; x < HERZEN; x++) h += '<span class="herz' + (x < herzen ? '' : ' herz-weg') + '">' + (x < herzen ? '❤️' : '🤍') + '</span>';
+    herzLeiste.innerHTML = '<span class="herzen-reihe" role="img" aria-label="' + herzen + ' von ' + HERZEN + ' Herzen">' + h + '</span>' +
+      '<span class="herz-text">' + esc(ersetze(A.herzenText, { s: Math.round(PAUSE_MS / 1000) })) + '</span>';
+    if (wackeln) { herzLeiste.classList.remove('wackeln'); void herzLeiste.offsetWidth; herzLeiste.classList.add('wackeln'); }
+  }
+  zeichneHerzen(false);
   var nameZeile = document.getElementById('name-zeile');
   var uebungTeil = document.getElementById('uebung-teil');
 
@@ -139,7 +172,7 @@
   // ---------- Antworten ----------
   function antworte(i, kuerzel) {
     var z = zustand[i];
-    if (z.geloest || z.falsch.indexOf(kuerzel) >= 0 || gesperrt(z)) return;
+    if (z.geloest || z.falsch.indexOf(kuerzel) >= 0 || gesperrt(z) || pauseRest()) return;
     if (richtigeListe(U.karten[i]).indexOf(kuerzel) >= 0) {
       z.geloest = true;
       z.gewaehlt = kuerzel;
@@ -148,6 +181,16 @@
       z.falsch.push(kuerzel);
       if (SPERRE_MS) z.sperreBis = Date.now() + SPERRE_MS;
       if (zuSchnell()) return;
+      if (HERZEN) {
+        herzen = Math.max(0, herzen - 1);
+        speichere(HERZ_SPEICHER, herzen);
+        if (herzen <= 0) {
+          if (PAUSE_MS) speichere(PAUSE, Date.now() + PAUSE_MS, lokal());
+          neuStart(A.herzenWegTitel, ersetze(A.herzenWegText, { x: HERZEN }));
+          return;
+        }
+        zeichneHerzen(true);
+      }
     }
     speichere(SPEICHER, zustand);
     if (zustand[i].geloest) document.getElementById('zu-schnell').hidden = true;
@@ -166,18 +209,41 @@
     if (fehlerZeiten.length < ZS_ANZAHL) return false;
     fehlerZeiten = [];
     speichere(FEHLERZEITEN, fehlerZeiten);
+    neuStart(A.zuSchnellTitel, A.zuSchnellText);
+    return true;
+  }
+
+  // Neustart nach zu schnellen Fehlern oder ohne Herzen: zählt für die Lehrerseite (↺) und zeigt den Hinweis oben
+  function neuStart(titel, text) {
     neustarts = Math.min(99, neustarts + 1);
     var l = lokal();
     try { if (l) l.setItem(NEUSTARTS, String(neustarts)); } catch (e) { /* egal */ }
     zuruecksetzen();
+    zeigeHinweis(titel, text);
+  }
+  function zeigeHinweis(titel, text) {
     var h = document.getElementById('zu-schnell');
-    h.innerHTML = '<h2>' + esc(A.zuSchnellTitel) + '</h2><p>' + esc(A.zuSchnellText) + '</p>';
+    h.innerHTML = '<h2>' + esc(titel) + '</h2><p>' + esc(text) + '</p>' +
+      (pauseRest() ? '<p class="pause" id="pause-text" role="status">' + esc(ersetze(A.herzenPauseText, { s: pauseSekunden() })) + '</p>' : '');
     h.hidden = false;
-    return true;
+  }
+  // Pause läuft: Countdown im Hinweis; danach Karten wieder freigeben
+  var pauseLief = pauseRest() > 0;
+  function pausePruefen() {
+    var p = document.getElementById('pause-text');
+    if (pauseRest()) {
+      pauseLief = true;
+      if (p) p.textContent = ersetze(A.herzenPauseText, { s: pauseSekunden() });
+    } else if (pauseLief) {
+      pauseLief = false;
+      if (p) { p.textContent = A.herzenPauseVorbei; p.className = 'pause pause-vorbei'; }
+      kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
+    }
   }
 
   // Gesperrte Karten: Countdown anzeigen und nach Ablauf wieder freigeben
   setInterval(function () {
+    pausePruefen();
     zustand.forEach(function (z, i) {
       if (!z.sperreBis || z.geloest) return;
       if (Date.now() >= z.sperreBis) { z.sperreBis = 0; speichere(SPEICHER, zustand); }
@@ -195,7 +261,7 @@
       btn.disabled = false;
       sym.textContent = '';
       if (z.falsch.indexOf(ku) >= 0) { btn.classList.add('ist-falsch'); btn.disabled = true; sym.textContent = '✗'; }
-      if (gesperrt(z)) btn.disabled = true;
+      if (gesperrt(z) || pauseRest()) btn.disabled = true;
       if (z.geloest) {
         btn.disabled = true;
         if (ku === z.gewaehlt) { btn.classList.add('ist-richtig'); sym.textContent = '✓'; }
@@ -268,9 +334,12 @@
   }
 
   function zuruecksetzen() {
-    document.getElementById('zu-schnell').hidden = true;
+    if (!pauseRest()) document.getElementById('zu-schnell').hidden = true;
     zustand = leererZustand();
     speichere(SPEICHER, zustand);
+    herzen = HERZEN;
+    if (HERZEN) speichere(HERZ_SPEICHER, herzen);
+    zeichneHerzen(false);
     var l = lokal();
     if (l) {
       var geloest = lade(GELOEST, l) || {};
@@ -287,11 +356,14 @@
 
   kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
   aktualisiere(false);
+  // Seite während der Pause neu geladen: Hinweis mit Countdown wieder zeigen
+  if (HERZEN && pauseRest()) zeigeHinweis(A.herzenWegTitel, ersetze(A.herzenWegText, { x: HERZEN }));
 
   // ---------- Namenseingabe mit Klassenwahl (anmeldung.js) ----------
+  // Name, Klasse, Geräte-Kennung und „bestätigt“ teilen sich KB I und KB II (gleicher Server, gleiche Adresse).
   anmeldung = KB1Anmeldung({
     server: SERVER, raum: U.raum, texte: A, sperrwoerter: E.sperrwoerter, klassen: KLASSEN,
-    schluessel: { name: NAME, geraet: GERAET, klasse: KLASSE, bestaetigt: PRAEFIX + 'bestaetigt' },
+    schluessel: { name: NAME, geraet: GERAET, klasse: KLASSE, bestaetigt: GEMEINSAM + 'bestaetigt' },
     bereich: nameBereich, zeile: nameZeile, uebung: uebungTeil, stand: stand
   });
 

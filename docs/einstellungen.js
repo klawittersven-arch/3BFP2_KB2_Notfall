@@ -36,6 +36,9 @@ var EINSTELLUNGEN = {
   // Wer so viele falsche Antworten innerhalb so vieler Sekunden gibt, muss die Übung neu beginnen.
   // Die Lehrerseite zeigt das als ↺ beim Namen. fehler: 0 = ausgeschaltet.
   zuSchnell: { fehler: 3, sekunden: 10 },
+  // Übungen mit Herzen (herzen: … in inhalte.js): Sind alle Herzen weg, kann man erst nach so vielen Sekunden
+  // neu beginnen (auch Neuladen der Seite kürzt die Pause nicht ab). 0 = sofort.
+  herzenPauseSekunden: 15,
 
   // Namen mit diesen Wortteilen werden abgelehnt (nur Kleinbuchstaben).
   sperrwoerter: [
