@@ -22,7 +22,7 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 
 | Arbeitsblatt | Übung | Adresse (QR-Code in `qr/`) |
 |---|---|---|
-| Informationen geben in Krisen (raum `ab3`) | Übung (für die Schnellen): Hilfreich oder ungünstig? | `…/ab3a.html` |
+| Informationen geben in Krisen (raum `ab3`) | Übung (für die Schnellen): Hilfreich oder ungünstig? – 4 Herzen (3 Fehler frei, der 4. startet nach 15 s Pause neu) | `…/ab3a.html` |
 
 ## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
 

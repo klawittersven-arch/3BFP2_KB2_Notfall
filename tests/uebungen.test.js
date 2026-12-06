@@ -480,7 +480,11 @@ const fortschrittsServer = require('./server-nachbau');
     await p3.goto(basis + 'ab3a.html');
     await anmelden(p3, 'Max M.', 'k2');
     await loesen(p3, true);
-    pruefe((await p3.locator('#merksatz-bereich').innerText()).includes('nicht einfach durchklicken') && await p3.locator('.belohnung').count() === 0, 'E: durchgeklickt → keine Belohnung');
+    // ab3a hat Herzen: Wer durchklickt, verliert alle Herzen (oder klickt zu schnell) und beginnt von vorn – ohne Belohnung
+    const t3 = await p3.locator('body').innerText();
+    const neu3 = Number(await p3.evaluate(() => localStorage.getItem('kb2-notfall-ab3a-neustarts')) || 0);
+    pruefe(neu3 > 0 && !t3.includes('10 von 10 richtig') && await p3.locator('.belohnung').count() === 0,
+      'E: durchgeklickt → Übung beginnt von vorn (' + neu3 + '× neu gestartet), keine Belohnung');
     await p3.goto(basis + 'spiel.html?ab=ab3a');
     pruefe(await p3.locator('#knopf-los').count() === 0, 'E: durchgeklickt → Spiel gesperrt');
     await c3.close();

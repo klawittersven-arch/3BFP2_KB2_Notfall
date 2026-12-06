@@ -556,6 +556,7 @@ var INHALTE = {
       ]
     },
     mindestens: 7,
+    herzen: 4,   // 10 Karten mit je 6 Knöpfen: 3 Fehler sind frei (= Grenze „mindestens: 7“), der 4. startet die Übung neu (nach 15 s Pause)
     karten: [
       { nummer: 1,
         text: 'Zum Sohn: „Ihr Vater hatte eine Hypoglykämie mit Vigilanzminderung. Wir haben ihm i. v. Glukose gegeben.“',
