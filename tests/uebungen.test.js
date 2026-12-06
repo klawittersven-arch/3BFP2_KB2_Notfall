@@ -274,7 +274,7 @@ const fortschrittsServer = require('./server-nachbau');
     page.on('dialog', d => d.accept());
     await page.goto(basis + 'lehrer-3bfp2-2-ab1.html');
     await page.waitForSelector('.l-karte[data-uebung="ab1a"]');
-    pruefe((await page.locator('h1').innerText()).includes('3BFP2/2') && (await page.locator('h1').innerText()).includes('AB 1'), 'C: Überschrift mit Klasse und AB');
+    pruefe((await page.locator('h1').innerText()).includes('3BFP2/2') && (await page.locator('h1').innerText()).includes('KB II – Menschen im Notfall') && !/Woche|TB 2|AB 1/.test(await page.locator('h1').innerText()), 'C: Überschrift mit Klasse, KB und Titel (ohne Woche/AB-Nummer)');
     pruefe(await page.locator('#l-feld').count() === 0, 'C: kein Kennwort nötig');
     pruefe(await page.locator('.l-karte').count() === 2, 'C: zwei Übungen für AB 1');
     const a = page.locator('.l-karte[data-uebung="ab1a"]');
