@@ -19,6 +19,24 @@
     document.title = (kopf ? kopf.textContent : document.title) + ' · Fortschritt';
   }
   var MEDAILLE = ['🏆', '🥇', '🥈', '🥉', '👍']; // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch
+
+  // „Keine Medaille“: Name antippen → ⛔ (z. B. QR-Code zu früh gescannt). Gilt je Übung, bleibt auch, wenn die Person
+  // am Handy neu lädt oder neu angelegt wird (gemerkt nach Name, nur in diesem Browser, höchstens 12 Stunden).
+  var SPERR_SCHL = 'keine-medaille:' + raum;
+  var SPERR_DAUER = 12 * 3600 * 1000;
+  function nameSchl(n) { return String(n || '').toLowerCase().replace(/[.\s]+/g, ' ').trim(); }
+  function ladeSperren() {
+    var s = {};
+    try { s = JSON.parse(window.localStorage.getItem(SPERR_SCHL) || '{}') || {}; } catch (e) { s = {}; }
+    var jetzt = Date.now();
+    Object.keys(s).forEach(function (uid) {
+      Object.keys(s[uid] || {}).forEach(function (n) { if (!(jetzt - s[uid][n] < SPERR_DAUER)) delete s[uid][n]; });
+    });
+    return s;
+  }
+  function speichereSperren(s) { try { window.localStorage.setItem(SPERR_SCHL, JSON.stringify(s)); } catch (e) { /* ohne Speicher nur bis zum Neuladen */ } }
+  var sperren = ladeSperren();
+  function gesperrt(uid, name) { return !!(sperren[uid] && sperren[uid][nameSchl(name)]); }
   // Gibt es auf diesem Arbeitsblatt eine Übung mit Belohnungsspiel? Dann steht die Bestleistung neben dem Namen.
   var MIT_SPIEL = UEBUNGEN.some(function (k) { return INHALTE[k].belohnungsspiel; });
 
@@ -79,10 +97,10 @@
       var zeilen = leute.map(function (p) {
         var u = (p.uebungen || {})[uid];
         var g = u ? Math.min(u.geloest, n) : -1;
-        return { p: p, u: u, g: g, fertig: g === n, klick: g === n && u.erster < mind };
+        return { p: p, u: u, g: g, fertig: g === n, klick: g === n && u.erster < mind, gesperrt: gesperrt(uid, p.name) };
       });
       // Siegeremojis: die ersten fünf, die die Übung ehrlich (✓, nicht ⚠) fertig hatten – nach dem Zeitpunkt „fertig“
-      zeilen.filter(function (z) { return z.fertig && !z.klick; })
+      zeilen.filter(function (z) { return z.fertig && !z.klick && !z.gesperrt; })
         .sort(function (a, b) { return ((a.u.fertig || a.u.t || 0) - (b.u.fertig || b.u.t || 0)) || a.p.name.localeCompare(b.p.name, 'de'); })
         .slice(0, MEDAILLE.length).forEach(function (z, i) { z.medaille = MEDAILLE[i]; z.platz = i; });
       var fertig = zeilen.filter(function (z) { return z.fertig; }).length;
@@ -114,7 +132,9 @@
           (punkte === spitze ? '🏆 ' : '🎮 ') + punkte.toLocaleString('de-DE') + '</span>' : '';
         return '<li class="' + art + (neu ? ' l-neu' : '') + '" style="--anteil:' + anteil + '%"' + (titel ? ' title="' + esc(titel) + '"' : '') + '>' +
           (z.medaille ? '<span class="l-medaille" aria-label="Platz ' + (z.platz + 1) + '">' + z.medaille + '</span>' : '') +
-          '<span class="l-name">' + esc(z.p.name) + '</span><span class="l-stand">' + stand + '</span>' + spielHtml +
+          (z.gesperrt ? '<span class="l-medaille" aria-label="keine Medaille">⛔</span>' : '') +
+          '<button type="button" class="l-name" data-uebung="' + uid + '" data-name="' + esc(z.p.name) + '" title="' +
+          (z.gesperrt ? 'Antippen: Medaille wieder erlauben' : 'Antippen: keine Medaille (z. B. zu früh gescannt)') + '">' + esc(z.p.name) + '</button><span class="l-stand">' + stand + '</span>' + spielHtml +
           '<button type="button" class="l-weg" data-id="' + esc(z.p.id) + '" data-name="' + esc(z.p.name) + '" aria-label="' + esc(z.p.name) + ' entfernen">×</button></li>';
       }).join('');
       // Welche Karten waren beim ersten Versuch am häufigsten falsch – und welche Antwort wurde gewählt?
@@ -153,6 +173,19 @@
     Array.prototype.forEach.call(inhalt.querySelectorAll('.l-oft-knopf'), function (b) {
       b.addEventListener('click', function () {
         besprechen(b.getAttribute('data-uebung'), Number(b.getAttribute('data-index')));
+      });
+    });
+    Array.prototype.forEach.call(inhalt.querySelectorAll('.l-name'), function (b) {
+      b.addEventListener('click', function () {
+        var uid = b.getAttribute('data-uebung'), name = b.getAttribute('data-name'), n = nameSchl(name);
+        var schon = gesperrt(uid, name);
+        if (!window.confirm(schon ? '„' + name + '“ darf bei „' + INHALTE[uid].titel + '“ wieder eine Medaille bekommen?'
+          : '„' + name + '“ bekommt bei „' + INHALTE[uid].titel + '“ keine Medaille (⛔)?')) return;
+        sperren = ladeSperren();
+        sperren[uid] = sperren[uid] || {};
+        if (schon) delete sperren[uid][n]; else sperren[uid][n] = Date.now();
+        speichereSperren(sperren);
+        if (letzterStand) zeichne(letzterStand);
       });
     });
     Array.prototype.forEach.call(inhalt.querySelectorAll('.l-weg'), function (b) {
@@ -241,11 +274,13 @@
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war). ' +
+      'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = wegen zu schneller Fehler neu gestartet · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ' +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte dieser Klasse für dieses Arbeitsblatt löschen?')) return;
+      sperren = {};
+      speichereSperren(sperren);
       sende('/leeren').then(hole, hole);
     });
   }
