@@ -88,6 +88,18 @@ Die Technik bleibt im Repository und wird im Test weiter geprüft. So funktionie
 - Nach „Game over“ erscheint zufällig ein Satz „Schon gewusst?“ – eine der sechs Regeln (Texte in `inhalte.js`, `spiel`).
 - Ein Spiel an eine andere Übung hängen: in `inhalte.js` bei der Übung `belohnungsspiel: true` eintragen.
 
+## ILS „Empathisch reagieren mit NURSE“ (3BFP2/2, Selbstlernauftrag bis zur KA am 15.12.2026)
+
+Zum ILS-Arbeitsblatt „Empathisch reagieren mit NURSE“ (QR-Kasten am Ende, `qr/qr_ils-nurse.png`): `…/ils-nurse.html`.
+**Anonym, ohne Lehrerseite:** keine Namenseingabe, nichts wird an den Worker gesendet.
+Ablauf: Startfrage („Aufgaben 1–3 schriftlich gelöst?“) → Situation (Herr Novak und sein Sohn) → Quiz mit 12 Karten
+in zufälliger Reihenfolge (8 × „NURSE oder Stolperfalle?“, 2 × „Welches Gefühl?“, 2 × „Welche Naming-Antwort ist am besten?“)
+→ Musterlösung in der App + Knopf zum PDF in Drive. 3 Herzen, nach dem letzten Herz 10 s Pause (auch Neuladen kürzt sie nicht ab),
+dann Neustart in neuer Reihenfolge. Tippt jemand, bevor die Karte gelesen sein kann, erscheint „Zu schnell!“ (kostet kein Herz).
+Wer das Quiz geschafft hat, kommt beim erneuten Scannen direkt zur Musterlösung (im Browser gespeichert).
+Alle Texte, die Musterlösung und der PDF-Link stehen in `docs/ils-nurse-inhalte.js`. Das PDF liegt im Drive-Ordner
+„Unterrichtsinhalte (Nicht löschen! QR Code Link!)“ (Freigabe „Jeder mit dem Link“). Test: `node tests/ils-nurse.test.js`.
+
 ## Lehrerseiten für den Beamer (ohne Kennwort)
 
 Je Klasse und Arbeitsblatt ein eigener Link – am besten als Lesezeichen auf dem Schul-Laptop speichern:

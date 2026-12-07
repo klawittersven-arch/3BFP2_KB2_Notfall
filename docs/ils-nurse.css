@@ -1,0 +1,47 @@
+/* ILS „Empathisch reagieren mit NURSE“ – Ergänzungen zu style.css */
+.start-box { background: var(--hellblau); border: 2px solid var(--petrol); border-radius: 12px; padding: 16px; margin: 4px 0 18px; }
+.start-box h2 { margin: 0 0 10px; font-size: 21px; color: var(--dunkelpetrol); }
+.start-box p { margin: 0 0 14px; }
+.start-knoepfe { display: grid; gap: 10px; }
+.start-knoepfe .knopf { width: 100%; }
+.start-knoepfe .knopf-zweit { margin-top: 0; }
+.regeln { margin: 0 0 18px; padding: 0 0 0 22px; }
+.regeln li { margin: 0 0 8px; }
+.noch-nicht { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); }
+
+.situation { margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: #F4F6F7; border-left: 6px solid var(--petrol); }
+.situation p { margin: 0 0 8px; }
+.situation .zitat { font-weight: 700; color: var(--dunkelpetrol); margin: 0; }
+
+.karten-art { margin: 0 0 8px; font-size: 15px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--petrol); }
+.karte .vorspann { margin: 0 0 10px; font-size: 16px; }
+.karte .karte-text { font-weight: 700; }
+.knoepfe-1 { grid-template-columns: 1fr; }
+.knoepfe-1 .antwort { justify-content: flex-start; text-align: left; padding: 10px 12px; font-weight: 600; }
+.weiter-knopf { width: 100%; margin-top: 12px; }
+.lese-hinweis { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); font-weight: 700; color: var(--bernstein); }
+
+.herzen-pause { background: var(--bernstein-hell); border: 3px solid var(--bernstein-rand); border-radius: 12px; padding: 16px; }
+.herzen-pause h2 { margin: 0 0 8px; font-size: 22px; color: var(--bernstein); }
+.herzen-pause p { margin: 0 0 12px; }
+.herzen-pause .knopf { width: 100%; }
+.herzen-pause .knopf:disabled { cursor: default; }
+
+.geschafft { padding: 16px; border-radius: 12px; background: var(--gruen-hell); border: 4px solid var(--gruen); }
+.geschafft h2 { margin: 0 0 6px; font-size: 24px; color: var(--gruen); }
+.geschafft p { margin: 0 0 14px; font-size: 19px; }
+.geschafft .knopf { width: 100%; }
+
+/* Musterlösung */
+.loesung h2 { margin: 0 0 10px; font-size: 22px; color: var(--dunkelpetrol); }
+.loesung-hinweis { margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; background: var(--hellblau); border-left: 6px solid var(--petrol); }
+.pdf-knopf { display: flex; width: 100%; margin: 0 0 18px; font-size: 19px; }
+.loesung h3 { margin: 22px 0 8px; font-size: 19px; color: var(--dunkelpetrol); border-bottom: 2px solid var(--rand); padding-bottom: 3px; }
+.loesung h4 { margin: 14px 0 6px; font-size: 17px; }
+.loesung-tabelle { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1.35; margin: 0 0 8px; }
+.loesung-tabelle th, .loesung-tabelle td { border: 1px solid var(--rand); padding: 6px 5px; vertical-align: top; text-align: left; overflow-wrap: anywhere; hyphens: auto; }
+.loesung-tabelle th { background: var(--hellblau); }
+.loesung-notiz { font-style: italic; font-size: 16px; }
+.loesung-liste { padding-left: 22px; }
+.loesung-liste li { margin: 0 0 6px; }
+.loesung-pruefen { padding: 10px 12px; border-radius: 8px; background: var(--bernstein-hell); border-left: 6px solid var(--bernstein-rand); }
