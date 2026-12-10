@@ -196,9 +196,18 @@ a { color: var(--petrol); }
 .herz-leiste.wackeln { animation: herz-wackeln .45s ease; }
 @keyframes herz-wackeln { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
 
-/* ---------- Regeln als Antworten (w7feedback): immer untereinander ---------- */
-.knoepfe.knoepfe-regeln { grid-template-columns: 1fr; }
-.knoepfe-regeln .antwort { justify-content: flex-start; padding: 8px 14px; text-align: left; }
+/* ---------- Mehrfachauswahl (w7feedback): Regeln an- und abwählen, dann „Prüfen“ ---------- */
+.knoepfe.knoepfe-mehrfach { grid-template-columns: 1fr 1fr; }
+.knoepfe-mehrfach .antwort { justify-content: flex-start; padding: 8px 10px; text-align: left; font-size: 16px; line-height: 1.25; }
+.knoepfe-mehrfach .antwort-keine { grid-column: 1 / -1; }
+.knoepfe-mehrfach .symbol { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 5px; font-size: 15px; line-height: 1; }
+.antwort.ist-gewaehlt { background: var(--petrol); color: #fff; }
+.antwort.ist-gewaehlt:hover:not(:disabled) { background: var(--dunkelpetrol); }
+.antwort.ist-gewaehlt:disabled { opacity: .7; }
+.pruefen { width: 100%; margin-top: 10px; }
+.pruefen[hidden] { display: none; }
+.pruefen:disabled { opacity: .45; cursor: default; }
+.zwischenstand { font-weight: 700; }
 
 /* ---------- w7.html: Auswahl (Spiel zuerst gesperrt) ---------- */
 .wahl { display: block; width: 100%; margin: 0 0 14px; padding: 16px; border: 2px solid var(--petrol); border-radius: 12px; background: #fff; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }

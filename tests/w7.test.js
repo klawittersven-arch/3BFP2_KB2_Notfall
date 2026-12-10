@@ -26,13 +26,26 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
   const breit = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   const bild = async (p, n, voll) => { if (BILDER) await p.screenshot({ path: path.join(BILDER, n + '.png'), fullPage: !!voll }); };
 
-  // Inhalt: jede Karte eindeutig
+  // Inhalt: nur die 6 Regeln für „Feedback geben“; keine, eine oder mehrere verletzt
+  const REGELN = U.knoepfe.map(b => b.kuerzel).join('');
+  pruefe(U.knoepfe.length === 6 && REGELN === 'PKBVIW' && U.keine.kuerzel === 'O', '6 Regeln und „alle eingehalten“');
+  pruefe(U.karten.length === 12 && !JSON.stringify(U.karten).includes('Feedback annehmen'), '12 Karten, nur „Feedback geben“');
   for (const k of U.karten) {
-    pruefe(k.nurKnoepfe.includes(k.richtig) && k.nurKnoepfe.length === 4, `Karte ${k.nummer}: 4 Antworten, die richtige ist dabei`);
-    pruefe(k.nurKnoepfe.every(x => U.knoepfe.some(b => b.kuerzel === x)), `Karte ${k.nummer}: Kürzel gibt es`);
+    pruefe(k.richtig === 'O' || [...REGELN].filter(x => k.richtig.includes(x)).join('') === k.richtig, `Karte ${k.nummer}: Lösung in der Reihenfolge der Knöpfe`);
+    pruefe(Array.isArray(k.erklaerung) && k.tipp, `Karte ${k.nummer}: Erklärung und Tipp`);
+    // Signalwörter passen zur Lösung (siehe Kommentar in inhalte.js)
+    pruefe(/(hätte man|man )/.test(k.text) === k.richtig.includes('I'), `Karte ${k.nummer}: „man“`);
+    pruefe(/Du bist/.test(k.text) === k.richtig.includes('V'), `Karte ${k.nummer}: „Du bist“`);
+    pruefe(/(musst du|Sag so)/.test(k.text) === k.richtig.includes('W'), `Karte ${k.nummer}: Befehl`);
+    pruefe(/(schlecht|furchtbar|langweilig)/.test(k.text) === k.richtig.includes('B'), `Karte ${k.nummer}: Note`);
+    pruefe(/[Ii]rgendetwas/.test(k.text) === k.richtig.includes('K'), `Karte ${k.nummer}: ungenau`);
+    pruefe(/^„Mir hat/.test(k.text) === !k.richtig.includes('P'), `Karte ${k.nummer}: positiver Anfang`);
+    pruefe(/Ich wünsche mir/.test(k.text) === !k.richtig.includes('W'), `Karte ${k.nummer}: Wunsch`);
+    pruefe(/(^|[ „])(ich|mir|mich) /i.test(k.text), `Karte ${k.nummer}: „ich“ oder „mir“ kommt vor`);
   }
-  const verletzt = U.karten.map(k => k.richtig).filter(x => x !== 'OK');
-  pruefe(new Set(verletzt).size === 9 && verletzt.length === 9, 'jede der 9 Regeln wird genau einmal verletzt');
+  const zahl = n => U.karten.filter(k => (k.richtig === 'O' ? 0 : k.richtig.length) === n).length;
+  pruefe(zahl(0) === 3 && zahl(1) === 4 && zahl(2) === 3 && zahl(3) === 2, '3 Karten ohne Fehler, 4 mit einem, 3 mit zwei, 2 mit drei');
+  pruefe([...REGELN].every(x => U.karten.filter(k => k.richtig.includes(x)).length >= 2), 'jede Regel wird mindestens zweimal verletzt');
 
   const handy = { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
   const vorbereiten = async (ctx, server) => {
@@ -59,13 +72,32 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     pruefe((await page.locator('.karte .nummer').allInnerTexts()).join() === '1,2,3,4,5,6,7,8,9,10,11,12', 'Nummern 1–12 von oben nach unten');
     await page.reload(); pruefe((await folge()).join() === f1.join(), 'Reihenfolge bleibt nach dem Neuladen');
     pruefe(await breit(page), 'kein waagerechtes Scrollen');
-    pruefe((await page.locator('.karte').first().locator('.antwort').count()) === 4, '4 Antworten je Karte');
+    const karte = pos => page.locator('.karte').nth(pos);
+    const knopf = (pos, ku) => karte(pos).locator(`[data-kuerzel="${ku}"]`);
+    const pruefen = pos => karte(pos).locator('.pruefen');
+    const loese = async (pos, folge) => { for (const x of folge) if (await knopf(pos, x).getAttribute('aria-pressed') !== 'true') await knopf(pos, x).click(); await pruefen(pos).click(); };
+    pruefe(await karte(0).locator('.antwort').count() === 7 && await pruefen(0).isDisabled(), '6 Regeln und „alle eingehalten“, Prüfen erst nach einer Auswahl');
     await bild(page, 'w7feedback');
-    const klick = async (pos, ku) => page.locator('.karte').nth(pos).locator(`[data-kuerzel="${ku}"]`).click();
-    const k0 = U.karten[f1[0]]; await klick(0, k0.nurKnoepfe.find(x => x !== k0.richtig));
-    pruefe((await page.locator('.karte').first().locator('.rueckmeldung').innerText()).includes('Tipp'), 'Tipp nach Fehler');
-    await bild(page, 'w7feedback_tipp');
-    for (let p = 0; p < 12; p++) await klick(p, U.karten[f1[p]].richtig);
+    await knopf(0, 'P').click(); await knopf(0, 'W').click();
+    pruefe(await karte(0).locator('.ist-gewaehlt').count() === 2, 'zwei Regeln gewählt');
+    await knopf(0, 'O').click(); pruefe(await karte(0).locator('.ist-gewaehlt').count() === 1, '„alle eingehalten“ schließt die Regeln aus');
+    await knopf(0, 'K').click(); pruefe(await knopf(0, 'O').getAttribute('aria-pressed') === 'false', 'eine Regel schließt „alle eingehalten“ aus');
+    await knopf(0, 'K').click(); pruefe(await pruefen(0).isDisabled(), 'abwählen geht');
+    // Karte mit zwei Fehlern: nur einer gefunden
+    const p5 = f1.indexOf(4); await knopf(p5, 'B').click(); await pruefen(p5).click();
+    let t = await karte(p5).locator('.rueckmeldung').innerText();
+    pruefe(t.includes('1 richtig gefunden') && t.includes('1 fehlt noch') && !t.includes('zu viel') && t.includes('Tipp'), 'Zwischenstand: 1 gefunden, 1 fehlt noch');
+    pruefe(await pruefen(p5).isDisabled(), 'dieselbe Auswahl kann man nicht noch einmal prüfen');
+    await karte(p5).scrollIntoViewIfNeeded(); await bild(page, 'w7feedback_tipp');
+    await page.reload(); await page.waitForSelector('.karte');
+    pruefe(await knopf(p5, 'B').getAttribute('aria-pressed') === 'true', 'Auswahl bleibt nach dem Neuladen');
+    await knopf(p5, 'W').click(); await knopf(p5, 'K').click(); await pruefen(p5).click();
+    pruefe((await karte(p5).locator('.rueckmeldung').innerText()).includes('1 zu viel'), 'Zwischenstand: 1 zu viel');
+    await knopf(p5, 'K').click(); await pruefen(p5).click();
+    pruefe(await karte(p5).locator('.ist-richtig').count() === 2 && (await karte(p5).innerText()).includes('Besser:'), 'zwei Regeln richtig, Erklärung mit „Besser“');
+    await karte(p5).scrollIntoViewIfNeeded(); await bild(page, 'w7feedback_richtig');
+    for (let p = 0; p < 12; p++) if (p !== p5) await loese(p, U.karten[f1[p]].richtig);
+    pruefe((await page.textContent('#fortschritt-text')).includes('12 von 12'), '12 von 12');
     pruefe((await page.locator('#merksatz-bereich').innerText()).includes('Das Wichtigste in Kürze'), 'Abschluss');
     await page.waitForTimeout(700); await bild(page, 'w7feedback_fertig');
     pruefe(await page.isVisible('#frei-start'), 'nach der Übung: Knopf „Zum Spiel“');
@@ -154,7 +186,7 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     pruefe(p && p.raum === 'k2-kb2w7' && p.uebung === 'w7dialog' && p.geloest === 6 && p.gesamt === 6 && p.falsch.includes('6-B'), 'Meldung: Raum k2-kb2w7, 6/6, Fehler 6-B');
     const jetzt = Date.now();
     srv.setze('k2-kb2w7', 'Anna', { w7feedback: { geloest: 12, gesamt: 12, erster: 11, neu: 0, falsch: [], t: jetzt - 9e4, fertig: jetzt - 9e4 }, w7dialog: { geloest: 3, gesamt: 6, erster: 0, neu: 1, falsch: ['6-B'], t: jetzt } });
-    srv.setze('k2-kb2w7', 'Murat', { w7feedback: { geloest: 12, gesamt: 12, erster: 9, neu: 0, falsch: ['3-OK'], t: jetzt - 6e4, fertig: jetzt - 6e4 } });
+    srv.setze('k2-kb2w7', 'Murat', { w7feedback: { geloest: 12, gesamt: 12, erster: 9, neu: 0, falsch: ['5-B', '9-PK'], t: jetzt - 6e4, fertig: jetzt - 6e4 } });
     const l = await browser.newPage({ viewport: { width: 1280, height: 800 } }); l.on('pageerror', e => fehler.push(String(e)));
     await l.route('**/einstellungen.js', async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/serverAdresse: '[^']*'/, `serverAdresse: '${SERVER}'`) }); });
     await l.route(SERVER + '/**', r => srv.route(r));
@@ -166,6 +198,10 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     pruefe(listen[1].some(t => t.includes('Lena') && t.includes('🏆')) && listen[1].some(t => t.includes('Anna') && t.includes('Stufe 3/6')), 'Beamer: eigene Medaillen im Spiel, Anna Stufe 3/6');
     pruefe((await l.textContent('.l-fuss')).includes('Das leere Bett'), 'Beamer: Legende für das Spiel');
     await bild(l, 'lehrer_w7', true);
+    await l.click('.l-oft-knopf[data-uebung="w7feedback"]'); const bt = await l.$$eval('.l-b-antwort', x => x.map(e => e.textContent));
+    pruefe(bt.length === 7 && bt[2].includes('bewertet') && bt[2].includes('1×'), 'Besprechen: 7 Antworten, gewählte Regel gezählt');
+    await l.click('#l-b-auf'); pruefe(await l.$$eval('.l-b-loesung', x => x.length) === 2 && (await l.textContent('.l-b-erklaerung')).includes('Besser'), 'Besprechen: zwei Regeln als Lösung');
+    await bild(l, 'lehrer_w7_besprechen');
     pruefe(!fehler.length, 'keine Fehler: ' + fehler.join(' | '));
     await ctx.close();
   }

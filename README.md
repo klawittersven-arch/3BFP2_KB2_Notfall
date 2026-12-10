@@ -30,7 +30,7 @@ Freiwillig. Der **eine** QR-Code auf dem Arbeitsblatt (`qr/qr_w7.png`) öffnet `
 
 | Schritt | Adresse |
 |---|---|
-| 1. Übung: Welche Regel ist verletzt? – 12 Karten in zufälliger Reihenfolge, je vier Knöpfe | `…/w7feedback.html` |
+| 1. Übung: Welche Regel ist verletzt? – die 6 Regeln für „Feedback geben“, 12 Karten in zufälliger Reihenfolge: eine, mehrere oder keine Regel verletzt | `…/w7feedback.html` |
 | 2. Spiel „Das leere Bett“ (Dialogbaum) – öffnet sich erst, wenn die Übung gelöst ist (alle 12, mindestens 8 beim ersten Versuch richtig), dann 12 Stunden lang | `…/w7dialog.html` |
 
 **Das leere Bett:** Tobias Hartmann (35) besucht seinen Vater, der nach einem Herzstillstand auf der Intensivstation liegt. 14 Szenen, 8 bis 11 je Durchgang,
@@ -40,8 +40,8 @@ Fachbegriffe stehen erst im Rückblick (Prüfliste ✓/✗). Alle Texte: `docs/w
 
 Beamer: eine Seite je Klasse mit zwei Listen und getrennten Medaillen für die ersten fünf (`lehrer-3bfp2-1-kb2w7.html`, `lehrer-3bfp2-2-kb2w7.html`).
 
-Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `nurKnoepfe: ['OK', 'POS', …]` zeigt auf einer Karte
-nur eine Auswahl der Knöpfe; `schaltetFrei` öffnet nach der Übung eine andere Seite (Gegenstück: `freischaltung` in `w7dialog-inhalte.js`).
+Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `mehrfach: true` erlaubt mehrere Antworten je Karte (wählen, dann „Prüfen“),
+`richtig` ist dann eine Buchstabenfolge wie `'BW'`, `'O'` = nichts verletzt; `schaltetFrei` öffnet nach der Übung eine andere Seite (Gegenstück: `freischaltung` in `w7dialog-inhalte.js`).
 
 ## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
 

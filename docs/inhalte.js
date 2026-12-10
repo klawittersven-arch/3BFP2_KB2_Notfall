@@ -32,6 +32,7 @@
      mindestens  – so viele Karten müssen beim ERSTEN Versuch richtig sein,
                    sonst gibt es statt des Merksatzes „Nicht einfach durchklicken!“
      zufaellig   – (optional) true = Karten auf jedem Handy in anderer Reihenfolge
+     mehrfach    – (optional) true = mehrere Knöpfe wählen, dann „Prüfen“ (Beispiel und Regeln: w7feedback)
      karten      – die Aussagen (siehe unten)
      merksatz    – erscheint erst, wenn alle Karten gelöst sind („Das Wichtigste in Kürze“)
      danach      – Hinweis nach dem Lösen unter „Übung 1 abgeschlossen!“: welche Aufgabe auf dem
@@ -44,8 +45,8 @@
                    (mehrere richtige Antworten: ['SICH', 'BER'])
      erklaerung  – erscheint, wenn richtig geantwortet wurde
                    (bei mehreren richtigen Antworten auch je Antwort: { SICH: '…', BER: '…' })
+                   (bei „mehrfach“: Liste mit Absätzen)
      tipp        – erscheint nach einer falschen Antwort (die Lösung wird nie verraten)
-     nurKnoepfe  – (optional) nur diese Knöpfe (Kürzel) stehen auf der Karte, z. B. ['OK', 'POS', 'ICH']
 
    ========================================================================== */
 
@@ -887,94 +888,97 @@ var INHALTE = {
   /* ========================================================================
      Telefonat mit Frau Keller (Rollenspiel SPIKES/NURSE mit Feedback) · raum 'kb2w7'
      Der QR-Code auf dem Arbeitsblatt führt zu w7.html: zuerst diese Übung, danach öffnet sich das Dialog-Spiel w7dialog.html.
-     Besonderheiten: zufaellig: true = Karten auf jedem Handy in anderer Reihenfolge;
-     nurKnoepfe = nur diese Antworten stehen auf der Karte. Jeder falsche Satz verletzt GENAU EINE Regel –
-     beim Ändern darauf achten, sonst ist die Antwort nicht mehr eindeutig.
+     Nur die 6 Regeln für „Feedback geben“ (Nummern wie auf dem Arbeitsblatt). Besonderheiten:
+       mehrfach  – die SuS wählen ALLE verletzten Regeln und tippen dann auf „Prüfen“; keine Regel verletzt = Knopf „keine“.
+       richtig   – die verletzten Regeln als Buchstaben in der Reihenfolge der Knöpfe, z. B. 'BW'; 'O' = alles eingehalten.
+       zufaellig – Karten auf jedem Handy in anderer Reihenfolge.
+     Beim Ändern muss jede Karte eindeutig bleiben. Daran halten sich alle Sätze:
+       P = der erste Satz nennt nichts Gutes · K = „irgendetwas“, „anders“ · B = Note wie „schlecht“, „furchtbar“, „langweilig“ ·
+       V = „Du bist …“ · I = „man“ · W = „Du musst …!“, „Sag …!“
+       Sonst gilt: positiver Anfang, genaue Beobachtung, „ich“ oder „mir“ kommt vor, am Ende „Ich wünsche mir …“.
      ======================================================================== */
   w7feedback: {
     ab: 'Ein schwieriges Telefonat üben',
     raum: 'kb2w7',
     titel: 'Übung: Welche Regel ist verletzt?',
-    anweisung: 'Nach dem Rollenspiel gibt es **Feedback**. Lesen Sie jeden Satz genau: Sind **alle Regeln eingehalten**? Wenn nicht: **Welche Regel** ist verletzt?',
+    anweisung: 'Lesen Sie jedes Feedback genau. Wählen Sie **alle** Regeln, die verletzt sind. Es können **eine**, **mehrere** oder **keine** sein. Tippen Sie dann auf **Prüfen**.',
     zufaellig: true,
+    mehrfach: true,
     knoepfe: [
-      { kuerzel: 'OK', text: 'alle Regeln eingehalten' },
-      { kuerzel: 'POS', text: 'beginnt nicht positiv' },
-      { kuerzel: 'KON', text: 'nicht konkret' },
-      { kuerzel: 'BEW', text: 'bewertet, statt zu beschreiben' },
-      { kuerzel: 'PER', text: 'Person statt Verhalten' },
-      { kuerzel: 'ICH', text: 'keine Ich-Form („man“)' },
-      { kuerzel: 'BEF', text: 'Befehl statt Wunsch' },
-      { kuerzel: 'AUS', text: 'lässt nicht ausreden' },
-      { kuerzel: 'REC', text: 'rechtfertigt sich' },
-      { kuerzel: 'DAN', text: 'bedankt sich nicht' }
+      { kuerzel: 'P', text: '1 beginnt nicht positiv' },
+      { kuerzel: 'K', text: '2 nicht konkret' },
+      { kuerzel: 'B', text: '3 bewertet' },
+      { kuerzel: 'V', text: '4 Person statt Verhalten' },
+      { kuerzel: 'I', text: '5 „man“ statt „ich“' },
+      { kuerzel: 'W', text: '6 Befehl statt Wunsch' }
     ],
+    keine: { kuerzel: 'O', text: 'Alle 6 Regeln sind eingehalten' },
+    pruefen: 'Prüfen',
+    zwischenstand: { da: '{x} richtig gefunden', fehlt: '{x} fehlt noch', zuviel: '{x} zu viel' },
+    beamerFrage: 'Welche Regeln sind verletzt? An welchen Wörtern erkennen Sie das?',
     hilfe: {
-      titel: 'Hilfe: Die Regeln',
+      titel: 'Hilfe: Die 6 Regeln',
       punkte: [
-        '**Feedback geben:** mit etwas **Positivem** beginnen',
-        '**konkret** sein: Was haben Sie gehört oder gesehen?',
-        '**beschreiben**, nicht bewerten',
-        'über das **Verhalten** sprechen, nicht über die Person',
-        'in der **Ich-Form** sprechen, nicht mit „man“',
-        'einen **Wunsch** sagen, keinen Befehl',
-        '**Feedback annehmen:** zuhören und **ausreden lassen**',
-        'nachfragen ist gut, aber **nicht rechtfertigen**',
-        'sich **bedanken**'
+        '**1 Positiv beginnen:** Der erste Satz sagt, was gut war.',
+        '**2 Konkret sein:** Was genau haben Sie gehört oder gesehen? Nicht: „irgendetwas“.',
+        '**3 Beschreiben, nicht bewerten:** Keine Note wie „schlecht“ oder „furchtbar“.',
+        '**4 Verhalten, nicht Person:** Nicht: „Du bist …“',
+        '**5 Ich-Form:** „Ich habe gehört …“, „Mir ist aufgefallen …“ Nicht: „man“.',
+        '**6 Wunsch, kein Befehl:** „Ich wünsche mir …“ Nicht: „Du musst …!“'
       ]
     },
     mindestens: 8,
     karten: [
-      { nummer: 1, richtig: 'OK', nurKnoepfe: ['OK', 'POS', 'PER', 'BEF'],
-        text: '„Mir hat gefallen, dass du gefragt hast, ob Frau Keller gerade sitzt. Nach der Nachricht hast du sofort weitergeredet. Ich wünsche mir dort eine kurze Pause.“',
-        erklaerung: '**Alles eingehalten:** positiver Anfang, konkret beschrieben, Ich-Form und ein Wunsch.',
-        tipp: 'Prüfen Sie: Wie beginnt das Feedback? Wie endet es?' },
-      { nummer: 2, richtig: 'POS', nurKnoepfe: ['OK', 'POS', 'ICH', 'BEF'],
-        text: '„Mir ist aufgefallen, dass du nach der Nachricht keine Pause gemacht hast. Ich wünsche mir, dass du dort kurz wartest.“',
-        erklaerung: 'Das Feedback beginnt sofort mit Kritik. Besser zuerst: „Mir hat gefallen, dass …“',
+      { nummer: 1, richtig: 'O',
+        text: '„Mir hat gefallen, dass du gefragt hast, ob Frau Keller sitzt. Nach der Nachricht hast du sofort weitergesprochen. Ich wünsche mir dort eine kurze Pause.“',
+        erklaerung: ['**Alles eingehalten:** positiver Anfang, genaue Beobachtung, Ich-Form und ein Wunsch am Ende.'],
+        tipp: 'Prüfen Sie der Reihe nach: Anfang, Beobachtung, letzter Satz.' },
+      { nummer: 2, richtig: 'P',
+        text: '„Nach der Nachricht hast du keine Pause gemacht. Ich habe gemerkt, dass Frau Keller noch etwas sagen wollte. Ich wünsche mir, dass du dort kurz wartest.“',
+        erklaerung: ['**1 Positiv beginnen:** Das Feedback fängt sofort mit Kritik an.', '**Besser:** „Mir hat gefallen, dass du ruhig gesprochen hast. Nach der Nachricht …“'],
         tipp: 'Lesen Sie den ersten Satz noch einmal: Ist das Lob oder Kritik?' },
-      { nummer: 3, richtig: 'KON', nurKnoepfe: ['OK', 'POS', 'KON', 'PER'],
-        text: '„Mir hat dein Anfang gefallen. Später war etwas nicht so klar für mich. Ich wünsche mir, dass du es nächstes Mal anders machst.“',
-        erklaerung: '„Etwas“ und „anders“ helfen nicht. Besser: genau sagen, was Sie gehört oder gesehen haben.',
+      { nummer: 3, richtig: 'W',
+        text: '„Mir hat gefallen, dass du dich mit deinem Namen vorgestellt hast. Bei der Nachricht hast du sehr schnell gesprochen. Nächstes Mal musst du langsamer reden!“',
+        erklaerung: ['**6 Wunsch, kein Befehl:** „Du musst …!“ ist ein Befehl.', '**Besser:** „Ich wünsche mir, dass du nächstes Mal langsamer sprichst.“'],
+        tipp: 'Wie klingt der letzte Satz?' },
+      { nummer: 4, richtig: 'K',
+        text: '„Mir hat dein Satz gefallen: ‚Ich merke, dass Sie erschrocken sind.‘ Später hat irgendetwas gefehlt. Ich wünsche mir, dass du es nächstes Mal anders machst.“',
+        erklaerung: ['**2 Konkret sein:** „Irgendetwas“ und „anders“ helfen nicht. Was genau hat gefehlt?', '**Besser:** „Am Ende habe ich keine Telefonnummer gehört.“'],
         tipp: 'Weiß die Person jetzt genau, was sie ändern soll?' },
-      { nummer: 4, richtig: 'BEW', nurKnoepfe: ['OK', 'POS', 'BEW', 'ICH'],
-        text: '„Mir hat gefallen, dass du ruhig gesprochen hast. Dein Satz ‚Wir haben alles richtig gemacht‘ war total schlecht. Ich wünsche mir dort einen Satz zum Gefühl.“',
-        erklaerung: '„Total schlecht“ ist eine Note. Besser beschreiben: „Bei diesem Satz wurde Frau Keller lauter.“',
-        tipp: 'Wird hier beschrieben, was passiert ist – oder gibt es eine Note?' },
-      { nummer: 5, richtig: 'PER', nurKnoepfe: ['OK', 'POS', 'KON', 'PER'],
-        text: '„Mir hat deine freundliche Begrüßung gefallen. Nach der Nachricht hast du gleich weitergeredet. Du bist einfach ein ungeduldiger Mensch.“',
-        erklaerung: '„Du bist …“ trifft die ganze Person. Besser beim Verhalten bleiben: „Du hast gleich weitergeredet.“',
-        tipp: 'Geht es im letzten Satz um das Gespräch – oder um den ganzen Menschen?' },
-      { nummer: 6, richtig: 'ICH', nurKnoepfe: ['OK', 'POS', 'KON', 'ICH'],
-        text: '„Du hast dich am Anfang mit Namen vorgestellt, das war hilfreich. Nach der Nachricht hätte man aber eine Pause machen sollen.“',
-        erklaerung: 'Wer ist „man“? Besser in der Ich-Form: „Ich habe nach der Nachricht eine Pause vermisst.“',
-        tipp: 'Wer spricht hier? Suchen Sie das Wort „ich“.' },
-      { nummer: 7, richtig: 'BEF', nurKnoepfe: ['OK', 'POS', 'KON', 'BEF'],
-        text: '„Mir hat gefallen, dass du offen nachgefragt hast. Bei der Nachricht habe ich dich sehr schnell sprechen gehört. Nächstes Mal musst du langsamer reden!“',
-        erklaerung: '„Du musst …!“ ist ein Befehl. Besser als Wunsch: „Ich wünsche mir, dass du langsamer sprichst.“',
-        tipp: 'Wie klingt der letzte Satz – wie ein Wunsch?' },
-      { nummer: 8, richtig: 'OK', nurKnoepfe: ['OK', 'KON', 'BEW', 'ICH'],
-        text: '„Mir hat dein Satz gefallen: ‚Ich merke, dass Sie sehr erschrocken sind.‘ Am Ende habe ich die Telefonnummer der Klinik nicht gehört. Ich wünsche mir, dass du sie nächstes Mal nennst.“',
-        erklaerung: '**Alles eingehalten:** positiv begonnen, genau beschrieben, Ich-Form, ein klarer Wunsch.',
-        tipp: 'Sagt die Person genau, was sie gehört und was sie nicht gehört hat?' },
-      { nummer: 9, richtig: 'AUS', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
-        text: '*Feedback annehmen:* Die beobachtende Person beginnt: „Mir ist aufgefallen, dass du …“ Die Pflegefachperson unterbricht: „Das weiß ich schon! Danke.“',
-        erklaerung: 'Wer unterbricht, hört das Feedback nicht. Erst zuhören und ausreden lassen.',
-        tipp: 'Konnte die beobachtende Person ihren Satz zu Ende sprechen?' },
-      { nummer: 10, richtig: 'REC', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
-        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann sagt sie: „Ja, aber Frau Keller hat mich so nervös gemacht, da ging es nicht anders. Trotzdem danke.“',
-        erklaerung: '„Ja, aber …“ ist eine Rechtfertigung. Feedback muss man nicht erklären oder verteidigen.',
-        tipp: 'Achten Sie auf die ersten zwei Wörter nach dem Zuhören.' },
-      { nummer: 11, richtig: 'DAN', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
-        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann sagt sie: „Okay. Können wir jetzt die Rollen tauschen?“',
-        erklaerung: 'Es fehlt ein „Danke“. Feedback geben ist nicht leicht – ein kurzer Dank zeigt Respekt.',
-        tipp: 'Zuhören: ja. Verteidigen: nein. Was fehlt noch?' },
-      { nummer: 12, richtig: 'OK', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
-        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann fragt sie: „An welcher Stelle war ich zu schnell?“ Sie hört die Antwort und sagt: „Danke, darauf achte ich.“',
-        erklaerung: '**Alles eingehalten:** zuhören, nachfragen, wenn etwas unklar ist, und sich bedanken.',
-        tipp: 'Ist eine Nachfrage dasselbe wie eine Rechtfertigung?' }
+      { nummer: 5, richtig: 'BW',
+        text: '„Mir hat gefallen, dass du ruhig angefangen hast. Dein Satz ‚Das wird schon wieder‘ war total schlecht. Sag so etwas nie wieder!“',
+        erklaerung: ['**3 Nicht bewerten:** „Total schlecht“ ist eine Note.', '**6 Wunsch, kein Befehl:** „Sag so etwas nie wieder!“ ist ein Befehl.', '**Besser:** „Nach dem Satz ‚Das wird schon wieder‘ wurde Frau Keller lauter. Ich wünsche mir dort einen Satz zu ihrem Gefühl.“'],
+        tipp: 'Der Anfang ist gut. Lesen Sie den zweiten und den dritten Satz genau.' },
+      { nummer: 6, richtig: 'O',
+        text: '„Mir hat gefallen, dass du am Ende alles zusammengefasst hast. Die Telefonnummer habe ich nicht gehört. Ich wünsche mir, dass du sie nächstes Mal nennst.“',
+        erklaerung: ['**Alles eingehalten:** positiv begonnen, genau beschrieben, Ich-Form und ein klarer Wunsch.'],
+        tipp: 'Kritik ist erlaubt. Wichtig ist, wie sie gesagt wird.' },
+      { nummer: 7, richtig: 'PV',
+        text: '„Du hast Frau Keller zweimal unterbrochen. Du bist einfach ein ungeduldiger Mensch. Ich wünsche mir, dass du sie nächstes Mal ausreden lässt.“',
+        erklaerung: ['**1 Positiv beginnen:** Der erste Satz ist schon Kritik.', '**4 Verhalten, nicht Person:** „Du bist ein … Mensch“ trifft die ganze Person.', '**Besser:** „Mir hat dein freundlicher Anfang gefallen. Danach hast du Frau Keller zweimal unterbrochen.“'],
+        tipp: 'Wie beginnt das Feedback? Und worum geht es im zweiten Satz: um das Gespräch oder um den ganzen Menschen?' },
+      { nummer: 8, richtig: 'I',
+        text: '„Mir hat gefallen, dass du offen nachgefragt hast. Nach der Nachricht hätte man eine Pause machen sollen. Ich wünsche mir, dass du dort bis fünf zählst.“',
+        erklaerung: ['**5 Ich-Form:** Wer ist „man“?', '**Besser:** „Nach der Nachricht habe ich eine Pause vermisst.“'],
+        tipp: 'Wer spricht im zweiten Satz? Suchen Sie das kleine Wort.' },
+      { nummer: 9, richtig: 'PKB',
+        text: '„Das Gespräch war langweilig. Irgendetwas hat mich die ganze Zeit gestört. Ich wünsche mir, dass du es nächstes Mal anders machst.“',
+        erklaerung: ['**1 Positiv beginnen:** Es gibt kein Lob am Anfang.', '**2 Konkret sein:** „Irgendetwas“ und „anders“ sagen nicht, was gemeint ist.', '**3 Nicht bewerten:** „Langweilig“ ist eine Note.', '**Besser:** „Mir hat gefallen, dass du dir Zeit genommen hast. Du hast sehr leise gesprochen. Ich wünsche mir, dass du lauter sprichst.“'],
+        tipp: 'Der letzte Satz ist ein Wunsch. Prüfen Sie die Regeln 1 bis 3 einzeln.' },
+      { nummer: 10, richtig: 'VI',
+        text: '„Mir hat gefallen, dass du Frau Keller mit ihrem Namen angesprochen hast. Am Ende hätte man die Telefonnummer nennen sollen. Du bist einfach vergesslich. Ich wünsche mir, dass du sie nächstes Mal aufschreibst.“',
+        erklaerung: ['**4 Verhalten, nicht Person:** „Du bist vergesslich“ trifft die Person.', '**5 Ich-Form:** „Hätte man …“ Wer ist „man“?', '**Besser:** „Am Ende habe ich die Telefonnummer nicht gehört.“'],
+        tipp: 'Anfang und Ende sind gut. Lesen Sie die beiden Sätze in der Mitte genau.' },
+      { nummer: 11, richtig: 'O',
+        text: '„Mir hat dein Satz gefallen: ‚Ich bin noch da.‘ Beim Wort ‚Reanimation‘ hat Frau Keller gefragt: ‚Was heißt das?‘ Ich wünsche mir dort ein einfaches Wort.“',
+        erklaerung: ['**Alles eingehalten:** Das Feedback nennt genau, was gesagt wurde, und endet mit einem Wunsch.'],
+        tipp: 'Wird hier beschrieben, was passiert ist, oder gibt es eine Note?' },
+      { nummer: 12, richtig: 'PBW',
+        text: '„Dein Anfang war furchtbar. Ich habe nicht gehört, dass du fragst, ob Frau Keller gerade sprechen kann. Das musst du nächstes Mal zuerst fragen!“',
+        erklaerung: ['**1 Positiv beginnen:** Das Feedback fängt mit Kritik an.', '**3 Nicht bewerten:** „Furchtbar“ ist eine Note.', '**6 Wunsch, kein Befehl:** „Das musst du …!“ ist ein Befehl.', '**Besser:** „Mir hat deine ruhige Stimme gefallen. … Ich wünsche mir, dass du das nächstes Mal zuerst fragst.“'],
+        tipp: 'Der Satz in der Mitte ist in Ordnung. Im ersten Satz stecken zwei Fehler.' }
     ],
-    merksatz: '**Feedback geben:** mit etwas **Positivem** beginnen, **konkret** sein, **beschreiben**, über das **Verhalten** sprechen, **Ich-Form**, ein **Wunsch** am Ende. **Feedback annehmen:** **ausreden lassen**, nachfragen statt rechtfertigen, **danken**.',
+    merksatz: '**Feedback geben:** mit etwas **Positivem** beginnen, **konkret** sein, **beschreiben** statt bewerten, über das **Verhalten** sprechen, **Ich-Form**, am Ende ein **Wunsch**.',
     danach: 'Sehr gut! Sie kennen die Feedbackregeln.',
     // schaltet das Dialog-Spiel „Das leere Bett“ für 12 Stunden frei (w7dialog-inhalte.js, freischaltung)
     schaltetFrei: { ziel: 'w7dialog.html', text: '🔓 Das Spiel **„Das leere Bett“** ist jetzt offen.', knopf: 'Zum Spiel' }

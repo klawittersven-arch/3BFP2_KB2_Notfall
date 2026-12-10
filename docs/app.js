@@ -76,12 +76,27 @@
     };
   }
 
+  // ---------- Mehrfachauswahl („mehrfach: true“): mehrere Knöpfe wählen, dann „Prüfen“ ----------
+  // Eine Antwort ist dann eine Buchstabenfolge in der Reihenfolge der Knöpfe, z. B. 'BW' (Kürzel haben genau 1 Buchstaben);
+  // U.keine = der Knopf „nichts davon“ (z. B. 'O'), er lässt sich nicht mit den anderen kombinieren.
+  var MEHRFACH = !!U.mehrfach;
+  function folgeVon(wahl) {
+    if (wahl.indexOf(U.keine.kuerzel) >= 0) return U.keine.kuerzel;
+    return U.knoepfe.map(function (b) { return b.kuerzel; }).filter(function (x) { return wahl.indexOf(x) >= 0; }).join('');
+  }
+  // Was stimmt an der letzten falschen Auswahl? → { da, fehlt, zuviel }
+  function vergleiche(gewaehlt, richtig) {
+    var g = gewaehlt === U.keine.kuerzel ? [] : gewaehlt.split(''), r = richtig === U.keine.kuerzel ? [] : richtig.split('');
+    var da = g.filter(function (x) { return r.indexOf(x) >= 0; }).length;
+    return { da: da, fehlt: r.length - da, zuviel: g.length - da };
+  }
+
   // ---------- Zustand ----------
   function leererZustand() {
-    return U.karten.map(function () { return { geloest: false, falsch: [], gewaehlt: null }; });
+    return U.karten.map(function () { return { geloest: false, falsch: [], gewaehlt: null, wahl: [] }; });
   }
   var zustand = lade(SPEICHER);
-  if (!zustand || zustand.length !== U.karten.length) zustand = leererZustand();
+  if (!zustand || zustand.length !== U.karten.length || (MEHRFACH && zustand.some(function (z) { return !z.wahl; }))) zustand = leererZustand();
   var fehlerZeiten = lade(FEHLERZEITEN) || [];
   var neustarts = Math.min(99, Math.max(0, Number(gespeichert(NEUSTARTS)) || 0));
   // Herzen (optional, „herzen: 3“ in inhalte.js): jeder Fehler kostet ein Herz; das letzte Herz → sofort von vorn
@@ -150,11 +165,6 @@
   var kartenBox = document.getElementById('karten');
   var kartenEl = [];
 
-  // Optional je Karte: „nurKnoepfe: ['OK', 'POS']“ – die Karte zeigt nur diese Auswahl aus U.knoepfe
-  function knoepfeFuer(k) {
-    return k.nurKnoepfe ? U.knoepfe.filter(function (b) { return k.nurKnoepfe.indexOf(b.kuerzel) >= 0; }) : U.knoepfe;
-  }
-
   // Optional: „zufaellig: true“ – die Karten stehen auf jedem Handy in anderer Reihenfolge (nach Neustart neu gemischt).
   // Auf dem Handy zählt die Nummer dann nur die Position; gemeldet wird weiter k.nummer.
   var FOLGE = SPEICHER + '-folge';
@@ -179,26 +189,39 @@
     var el = document.createElement('section');
     el.className = 'karte';
     el.setAttribute('aria-labelledby', 'k' + i + '-text');
-    var auswahl = knoepfeFuer(k);
-    var knoepfe = auswahl.map(function (b) {
-      return '<button type="button" class="antwort" data-kuerzel="' + esc(b.kuerzel) + '">' +
+    var knoepfe = (MEHRFACH ? U.knoepfe.concat([U.keine]) : U.knoepfe).map(function (b) {
+      return '<button type="button" class="antwort' + (MEHRFACH && b === U.keine ? ' antwort-keine' : '') + '" data-kuerzel="' + esc(b.kuerzel) + '"' + (MEHRFACH ? ' aria-pressed="false"' : '') + '>' +
         '<span class="symbol" aria-hidden="true"></span><span class="beschriftung">' + esc(b.text) + '</span></button>';
     }).join('');
     el.innerHTML =
       '<p class="karte-text" id="k' + i + '-text"><span class="nummer">' + esc(k.nummer) + '</span>' + fmt(k.text) + '</p>' +
-      '<div class="knoepfe knoepfe-' + auswahl.length + (k.nurKnoepfe ? ' knoepfe-regeln' : '') + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : '')) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
+      '<div class="knoepfe ' + (MEHRFACH ? 'knoepfe-mehrfach' : 'knoepfe-' + U.knoepfe.length + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : ''))) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
+      (MEHRFACH ? '<button type="button" class="knopf pruefen">' + esc(U.pruefen) + '</button>' : '') +
       '<div class="rueckmeldung" role="status" aria-live="polite"></div>';
     kartenBox.appendChild(el);
     kartenEl.push(el);
     Array.prototype.forEach.call(el.querySelectorAll('.antwort'), function (btn) {
-      btn.addEventListener('click', function () { antworte(i, btn.getAttribute('data-kuerzel')); });
+      btn.addEventListener('click', function () {
+        if (MEHRFACH) waehle(i, btn.getAttribute('data-kuerzel')); else antworte(i, btn.getAttribute('data-kuerzel'));
+      });
     });
+    if (MEHRFACH) el.querySelector('.pruefen').addEventListener('click', function () { antworte(i, folgeVon(zustand[i].wahl)); });
   });
 
   // ---------- Antworten ----------
+  // Mehrfachauswahl: Knopf an- oder abwählen („nichts davon“ und die anderen Knöpfe schließen sich aus)
+  function waehle(i, kuerzel) {
+    var z = zustand[i], keine = U.keine.kuerzel;
+    if (z.geloest || gesperrt(z) || pauseRest()) return;
+    if (z.wahl.indexOf(kuerzel) >= 0) z.wahl = z.wahl.filter(function (x) { return x !== kuerzel; });
+    else z.wahl = kuerzel === keine ? [keine] : z.wahl.filter(function (x) { return x !== keine; }).concat([kuerzel]);
+    speichere(SPEICHER, zustand);
+    zeichneKarte(i, true);
+  }
+
   function antworte(i, kuerzel) {
     var z = zustand[i];
-    if (z.geloest || z.falsch.indexOf(kuerzel) >= 0 || gesperrt(z) || pauseRest()) return;
+    if (!kuerzel || z.geloest || z.falsch.indexOf(kuerzel) >= 0 || gesperrt(z) || pauseRest()) return;
     if (richtigeListe(U.karten[i]).indexOf(kuerzel) >= 0) {
       z.geloest = true;
       z.gewaehlt = kuerzel;
@@ -277,7 +300,42 @@
     });
   }, 500);
 
+  function zeichneMehrfach(i) {
+    var k = U.karten[i], z = zustand[i], el = kartenEl[i], zu = z.geloest || gesperrt(z) || !!pauseRest();
+    var rm = el.querySelector('.rueckmeldung'), pruefen = el.querySelector('.pruefen');
+    var letzte = z.falsch[z.falsch.length - 1];
+    var jetzt = folgeVon(z.wahl);
+    Array.prototype.forEach.call(el.querySelectorAll('.antwort'), function (btn) {
+      var an = z.wahl.indexOf(btn.getAttribute('data-kuerzel')) >= 0;
+      btn.classList.toggle('ist-gewaehlt', an && !z.geloest);
+      btn.classList.toggle('ist-richtig', an && z.geloest);
+      btn.setAttribute('aria-pressed', an ? 'true' : 'false');
+      btn.disabled = zu;
+      btn.querySelector('.symbol').textContent = an ? '✓' : '';
+    });
+    pruefen.hidden = z.geloest;
+    pruefen.disabled = zu || !jetzt || z.falsch.indexOf(jetzt) >= 0;   // dieselbe falsche Auswahl nicht noch einmal prüfen
+    el.classList.toggle('karte-richtig', z.geloest);
+    el.classList.toggle('karte-tipp', !z.geloest && z.falsch.length > 0);
+    if (z.geloest) {
+      rm.className = 'rueckmeldung richtig';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + '</p>' +
+        k.erklaerung.map(function (t) { return '<p>' + fmt(t) + '</p>'; }).join('');
+    } else if (letzte) {
+      var v = vergleiche(letzte, k.richtig), T = U.zwischenstand;
+      var zeilen = [v.da ? ersetze(T.da, { x: v.da }) : '', v.fehlt ? ersetze(T.fehlt, { x: v.fehlt }) : '', v.zuviel ? ersetze(T.zuviel, { x: v.zuviel }) : ''].filter(Boolean);
+      rm.className = 'rueckmeldung falsch';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p>' +
+        '<p class="zwischenstand">' + zeilen.map(esc).join(' · ') + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>' +
+        (gesperrt(z) ? '<p class="sperre">' + esc(ersetze(A.sperreText, { x: Math.ceil((z.sperreBis - Date.now()) / 1000) })) + '</p>' : '');
+    } else {
+      rm.className = 'rueckmeldung';
+      rm.innerHTML = '';
+    }
+  }
+
   function zeichneKarte(i, frisch) {
+    if (MEHRFACH) { zeichneMehrfach(i); return; }
     var k = U.karten[i], z = zustand[i], el = kartenEl[i];
     var rm = el.querySelector('.rueckmeldung');
     Array.prototype.forEach.call(el.querySelectorAll('.antwort'), function (btn) {

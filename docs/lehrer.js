@@ -216,9 +216,15 @@
     var DIALOG = U.art === 'dialog';
     // Dialog: jede Szene hat eigene Antworten; „richtig“ = alle hilfreichen (wert > 0)
     var knoepfeListe = k.antworten ? k.antworten.map(function (a) { return { kuerzel: a.kuerzel, text: a.text }; })
-      : (k.nurKnoepfe ? U.knoepfe.filter(function (b) { return k.nurKnoepfe.indexOf(b.kuerzel) >= 0; }) : U.knoepfe);
+      : (U.mehrfach ? U.knoepfe.concat([U.keine]) : U.knoepfe);
     var richtige = k.antworten ? k.antworten.filter(function (a) { return a.wert > 0; }).map(function (a) { return a.kuerzel; })
-      : (Array.isArray(k.richtig) ? k.richtig : [k.richtig]);
+      : (Array.isArray(k.richtig) ? k.richtig : (U.mehrfach ? k.richtig.split('') : [k.richtig]));
+    // Mehrfachauswahl: gemeldet wird die ganze Auswahl, z. B. 'BW' → je Regel zählen, wie oft sie dabei war
+    var wahl = o.wahl;
+    if (U.mehrfach) {
+      wahl = {};
+      Object.keys(o.wahl).forEach(function (f) { f.split('').forEach(function (x) { wahl[x] = (wahl[x] || 0) + o.wahl[f]; }); });
+    }
     if (!ansicht) {
       ansicht = document.createElement('div');
       ansicht.className = 'l-besprechen';
@@ -230,17 +236,17 @@
     ansicht.setAttribute('data-uebung', uid);
     ansicht.setAttribute('data-index', index);
     var knoepfe = knoepfeListe.map(function (b) {
-      var n = o.wahl[b.kuerzel] || 0;
+      var n = wahl[b.kuerzel] || 0;
       var istRichtig = richtige.indexOf(b.kuerzel) >= 0;
       return '<div class="l-b-antwort' + (istRichtig ? ' l-b-loesung' : '') + (n ? ' l-b-gewaehlt' : '') + '">' +
         '<span class="l-b-text">' + esc(b.text) + '</span>' +
         '<span class="l-b-zahl">' + (n ? n + (DIALOG ? '× gewählt' : '× zuerst gewählt') : '') + '</span></div>';
     }).join('');
-    var gewaehlt = knoepfeListe.filter(function (b) { return o.wahl[b.kuerzel]; });
-    var frage = gewaehlt.length === 1 ? 'Was spricht für „' + gewaehlt[0].text + '“ – und was dagegen?' :
+    var gewaehlt = knoepfeListe.filter(function (b) { return wahl[b.kuerzel]; });
+    var frage = U.mehrfach ? U.beamerFrage : gewaehlt.length === 1 ? 'Was spricht für „' + gewaehlt[0].text + '“ – und was dagegen?' :
       'Was spricht für die gewählten Antworten – und was dagegen?';
     var erklaerung = k.antworten ? k.antworten.filter(function (a) { return a.wert > 0; }).map(function (a) { return a.warum; }).join(' ') :
-      (typeof k.erklaerung === 'object' ? (k.erklaerung[richtige[0]] || '') : (k.erklaerung || ''));
+      Array.isArray(k.erklaerung) ? k.erklaerung.join(' ') : (typeof k.erklaerung === 'object' ? (k.erklaerung[richtige[0]] || '') : (k.erklaerung || ''));
     ansicht.innerHTML = '<div class="l-b-kopf"><span>' + esc(U.titel) + (DIALOG ? ' · Szene ' + o.nr + ' · ' + o.anzahl + '× Vertrauen verloren' :
       ' · Karte ' + o.nr + ' · beim ersten Versuch ' + o.anzahl + '× falsch') + '</span><button type="button" class="l-knopf l-zweit" id="l-b-zu">Schließen</button></div>' +
       '<p class="l-b-aussage">' + fmt(k.text) + '</p>' +
