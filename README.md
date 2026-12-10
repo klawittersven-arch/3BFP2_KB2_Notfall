@@ -24,17 +24,24 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 |---|---|---|
 | Informationen geben in Krisen (raum `ab3`) | Übung (für die Schnellen): Hilfreich oder ungünstig? – 4 Herzen (3 Fehler frei, der 4. startet nach 15 s Pause neu) | `…/ab3a.html` |
 
-## Übungen zum Rollenspiel „Ein schwieriges Telefonat üben“ (Woche 7, raum `kb2w7`)
+## Für die Schnellen zu „Ein schwieriges Telefonat üben“ (Woche 7, raum `kb2w7`)
 
-Freiwillig, für die Schnellen. Der **eine** QR-Code auf dem Arbeitsblatt (`qr/qr_w7.png`) öffnet `…/w7.html` mit zwei Knöpfen:
+Freiwillig. Der **eine** QR-Code auf dem Arbeitsblatt (`qr/qr_w7.png`) öffnet `…/w7.html`:
 
-| Angebot | Adresse |
+| Schritt | Adresse |
 |---|---|
-| Noch ein Rollenspiel: Frau Keller kommt ins Pflegeheim – Rollenkarten zum Antippen, ohne Namen, es wird nichts gesendet | `…/w7rollen.html` |
-| Übung: Welche Regel ist verletzt? – 12 Karten in zufälliger Reihenfolge, je vier Knöpfe | `…/w7feedback.html` |
+| 1. Übung: Welche Regel ist verletzt? – 12 Karten in zufälliger Reihenfolge, je vier Knöpfe | `…/w7feedback.html` |
+| 2. Spiel „Das leere Bett“ (Dialogbaum) – öffnet sich erst, wenn die Übung gelöst ist (alle 12, mindestens 8 beim ersten Versuch richtig), dann 12 Stunden lang | `…/w7dialog.html` |
 
-Neue Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `nurKnoepfe: ['OK', 'POS', …]` zeigt auf einer Karte
-nur eine Auswahl der Knöpfe. Auf der Lehrerseite stehen bei gemischten Übungen deshalb keine Kartennummern.
+**Das leere Bett:** Tobias Hartmann (35) besucht seinen Vater, der nach einem Herzstillstand auf der Intensivstation liegt. 14 Szenen, 8 bis 11 je Durchgang,
+drei Enden. Herzen wie beim SAFER-Gespräch. Ein gutes Ende gibt es nur mit allen sechs SPIKES-Schritten und mindestens drei NURSE-Elementen.
+Fachbegriffe stehen erst im Rückblick (Prüfliste ✓/✗). Alle Texte: `docs/w7dialog-inhalte.js`, Technik: `docs/safer.js` (gemeinsam mit SAFER), Bilder: `docs/bilder/w7/`.
+**Vorschau für Lehrkräfte** (ohne Übung, ohne Namen, nichts wird gesendet): `…/w7dialog.html?vorschau=1`
+
+Beamer: eine Seite je Klasse mit zwei Listen und getrennten Medaillen für die ersten fünf (`lehrer-3bfp2-1-kb2w7.html`, `lehrer-3bfp2-2-kb2w7.html`).
+
+Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `nurKnoepfe: ['OK', 'POS', …]` zeigt auf einer Karte
+nur eine Auswahl der Knöpfe; `schaltetFrei` öffnet nach der Übung eine andere Seite (Gegenstück: `freischaltung` in `w7dialog-inhalte.js`).
 
 ## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
 
@@ -314,7 +321,7 @@ Die Arbeitsblätter und Lösungen liegen bewusst **nicht** in diesem Repository,
 - `node tests/uebungen.test.js` prüft mit Playwright alle Übungen in Handygröße (360 px), Namenseingabe mit
   Klassenwahl, Senden des Fortschritts, Schutz gegen Durchklicken, die Lehrerseiten je Klasse und das Belohnungsspiel
   (Freischaltung, Lauf, Bestleistung neben dem Namen; im Test zu `ab3a` dazugeschaltet) – mit nachgebildetem Server.
-- `node tests/w7.test.js` prüft Auswahlseite, Rollenkarten und die gemischte Übung zu den Feedbackregeln (Woche 7).
+- `node tests/w7.test.js` prüft Woche 7: Freischaltung, Übung zu den Feedbackregeln, alle Wege und Enden von „Das leere Bett“, Beamer-Seite.
 - `node tests/fall.test.js` prüft die Fall-Einführung: Falltext unverändert (Prüfsumme), Ablauf mit Beamer und zwei Handys
   mit dem echten Worker (Kaltstart, Vorstellung, Ampel, Auflösen, Zurückspulen, Perspektiven mit KB, Begriffsparkplatz, Sichern, SW 13 mit Vergleich).
 - `cd server && node test/worker.test.js` prüft den Worker (Eingabeprüfung, Klassen-Räume, Entfernen, Leeren,

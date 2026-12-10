@@ -90,3 +90,20 @@
   .sf-stufe { width: 22px; font-size: 12px; }
   .sf-herzen { font-size: 21px; }
 }
+
+/* ---------- „Das leere Bett“: Prüfliste, NURSE-Schilder, Sperre, Vorschau ---------- */
+.sf-pruef h2 + .sf-safer { margin-bottom: 12px; }
+.sf-pruef li { display: flex; align-items: center; gap: 8px; }
+.sf-pruef .sf-b { flex: none; margin-right: 0; }
+.sf-pr-text { flex: 1; }
+.sf-haken { flex: none; font-size: 20px; font-weight: 800; }
+.sf-da .sf-haken { color: var(--gruen); }
+.sf-fehlt .sf-haken { color: var(--bernstein); }
+.sf-fehlt .sf-b { background: #9AAFB4; }
+.sf-chip { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--petrol); border: 1.5px solid var(--petrol); background: #fff; }
+.sf-gesperrt { margin: 24px 0; padding: 20px 16px; border: 3px solid var(--petrol); border-radius: 14px; text-align: center; background: #fff; }
+.sf-gesperrt h2 { margin: 0 0 8px; color: var(--dunkelpetrol); }
+.sf-gesperrt p { margin: 0 0 14px; font-size: 18px; }
+.sf-schloss { font-size: 44px !important; margin: 0 !important; }
+.sf-zurueck { display: block; text-align: center; }
+.sf-vorschau { margin: 0 0 12px; padding: 8px 12px; border: 2px dashed #9AAFB4; border-radius: 10px; font-size: 15px; color: #3D5257; }

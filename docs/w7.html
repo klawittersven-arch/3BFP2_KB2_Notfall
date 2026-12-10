@@ -15,12 +15,26 @@
   <h1>Für die Schnellen</h1>
 </header>
 <main class="inhalt">
-  <p class="anweisung">Haben Sie <strong>alle drei Etappen</strong> gespielt? Dann wählen Sie:</p>
-  <a class="wahl" href="w7rollen.html"><strong><span aria-hidden="true">🎭</span> Noch ein Rollenspiel</strong>Frau Keller kommt ins Pflegeheim. Für Ihre Gruppe.</a>
-  <a class="wahl" href="w7feedback.html"><strong><span aria-hidden="true">🔍</span> Welche Regel ist verletzt?</strong>Übung zu den Feedbackregeln. Für eine Person, nur tippen.</a>
+  <p class="anweisung">Haben Sie <strong>alle drei Etappen</strong> gespielt? Dann geht es hier weiter:</p>
+  <a class="wahl" id="w7-regel" href="w7feedback.html"><strong><span aria-hidden="true">🔍</span> 1. Welche Regel ist verletzt? <span class="wahl-haken" id="w7-haken" hidden>✓</span></strong>Übung zu den Feedbackregeln, nur tippen.</a>
+  <a class="wahl wahl-zu" id="w7-spiel" href="w7dialog.html"><strong><span id="w7-schloss" aria-hidden="true">🔒</span> 2. Spiel: Das leere Bett</strong><span id="w7-text">Lösen Sie zuerst die Übung. Dann öffnet sich das Spiel.</span></a>
   <p class="hinweis-klein">Beides ist freiwillig.</p>
 </main>
 <script>
+// Das Spiel öffnet sich, wenn die Übung gelöst ist (Eintrag „spiel-frei“ aus app.js, gilt 12 Stunden)
+(function () {
+  function pruefe() {
+    var frei = false;
+    try { frei = Date.now() - (Number((JSON.parse(localStorage.getItem('kb2-notfall-spiel-frei')) || {}).w7feedback) || 0) < 12 * 3600 * 1000; } catch (e) { /* bleibt zu */ }
+    if (!frei) return;
+    document.getElementById('w7-haken').hidden = false;
+    document.getElementById('w7-schloss').textContent = '🔓';
+    document.getElementById('w7-spiel').className = 'wahl';
+    document.getElementById('w7-text').textContent = 'Ein Sohn kommt zu Besuch, aber das Bett ist leer. Führen Sie das Gespräch.';
+  }
+  pruefe();
+  window.addEventListener('pageshow', pruefe);
+})();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

@@ -92,7 +92,7 @@
     var spitze = MIT_SPIEL ? Math.max.apply(null, [0].concat(leute.map(function (p) { return Number(p.spiel) || 0; }))) : 0;
     inhalt.innerHTML = UEBUNGEN.map(function (uid) {
       var U = INHALTE[uid];
-      var DIALOG = U.art === 'dialog';   // „Das SAFER-Gespräch“: Stufen statt Karten, Enden statt „erster Versuch“
+      var DIALOG = U.art === 'dialog';   // Dialog-Spiele: Stufen statt Karten, Enden statt „erster Versuch“
       var n = U.gesamt || U.karten.length;
       var mind = U.mindestens || 0;
       var zeilen = leute.map(function (p) {
@@ -126,7 +126,7 @@
         if (neu) stand += ' ↺' + (neu > 1 ? neu : '');
         var punkte = MIT_SPIEL ? Number(z.p.spiel) || 0 : 0;
         var titel = (DIALOG ? (z.fertig ? 'fertig – gutes Ende erreicht, gefundene Enden: ' + erster :
-          (z.g >= 0 ? 'dabei – SAFER-Stufen geschafft: ' + z.g + ' von ' + n : 'noch nicht begonnen')) :
+          (z.g >= 0 ? 'dabei – ' + (U.schritte ? 'SPIKES-Schritte' : 'SAFER-Stufen') + ' geschafft: ' + z.g + ' von ' + n : 'noch nicht begonnen')) :
           (z.fertig ? 'fertig – beim ersten Versuch richtig: ' + erster + ' von ' + n :
           (z.g >= 0 ? 'dabei – gelöst: ' + z.g + ' von ' + n : 'noch nicht begonnen'))) +
           (neu ? ' · ' + neu + (DIALOG ? '× Gespräch abgebrochen (keine Herzen mehr)' : (U.herzen ? '× neu gestartet (keine Herzen mehr oder zu schnell geklickt)' : '× wegen zu schneller Fehler neu gestartet')) : '') +
@@ -283,6 +283,8 @@
   }
 
   var NUR_DIALOG = UEBUNGEN.every(function (k) { return INHALTE[k].art === 'dialog'; });
+  // Regel-Übung und Dialog-Spiel auf einer Seite (z. B. raum kb2w7): beide Anzeigen erklären
+  var MIT_DIALOG = !NUR_DIALOG && UEBUNGEN.some(function (k) { return INHALTE[k].art === 'dialog'; });
   function zeichneFuss() {
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">' + (NUR_DIALOG
@@ -290,6 +292,11 @@
           '↺ = Gespräch abgebrochen (keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). '
         : '✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
           'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ') +
+      (MIT_DIALOG ? UEBUNGEN.filter(function (k) { return INHALTE[k].art === 'dialog'; }).map(function (k) {
+        var D = INHALTE[k];
+        return '<strong>Spiel „' + esc(D.titel) + '“:</strong> ✓ 🏁2 = gutes Ende erreicht, 2 von 3 Enden gefunden · Stufe 3/' + D.gesamt +
+          ' = dabei, 3 von ' + D.gesamt + ' Schritten geschafft · ↺ = Gespräch abgebrochen (keine Herzen mehr) · eigene Medaillen für die ersten fünf mit gutem Ende. ';
+      }).join('') : '') +
       (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {

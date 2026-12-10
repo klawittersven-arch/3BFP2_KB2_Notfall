@@ -1,7 +1,8 @@
 """Erzeugt die Übungsseiten docs/ab1a.html … docs/ab2c.html und die Lehrerseiten (je Klasse und AB) aus Vorlagen,
 dazu die Beamer-Seiten der Fall-Einführung „Zeitlupe“ (lehrer-3bfp2-1-fall.html, lehrer-3bfp2-2-fall.html).
 Aufruf: python3 werkzeuge/seiten_erzeugen.py   (nur nötig, wenn eine Übung dazukommt)
-Das Dialog-Spiel safer.html (raum ab4) hat eine eigene Seite und wird hier nicht erzeugt – nur seine Lehrerseiten."""
+Die Dialog-Spiele safer.html (raum ab4) und w7dialog.html (raum kb2w7) haben eigene Seiten und werden hier nicht erzeugt –
+nur ihre Lehrerseiten."""
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -11,7 +12,7 @@ ABS = {"ab1": "KB II – Menschen im Notfall", "ab2": "KB II – Psychologische 
        "ab4": "KB II – Krisenintervention nach dem SAFER-Modell",
        "kb2w1": "KB II", "kb2w2": "KB II", "kb2w3": "KB II", "kb2w4": "KB II", "kb2w7": "KB II"}
 # zusätzliche Inhalte-Dateien je Raum (z. B. das Dialog-Spiel „Das SAFER-Gespräch“ in raum ab4)
-EXTRA = {"ab4": ["safer-inhalte.js"]}
+EXTRA = {"ab4": ["safer-inhalte.js"], "kb2w7": ["w7dialog-inhalte.js"]}
 KLASSEN = {"k1": ("3BFP2/1", "3bfp2-1"), "k2": ("3BFP2/2", "3bfp2-2")}
 
 VORLAGE = """<!DOCTYPE html>

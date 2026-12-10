@@ -886,7 +886,7 @@ var INHALTE = {
 
   /* ========================================================================
      Telefonat mit Frau Keller (Rollenspiel SPIKES/NURSE mit Feedback) · raum 'kb2w7'
-     Der QR-Code auf dem Arbeitsblatt führt zu w7.html (Auswahl: Rollenspiel w7rollen.html oder diese Übung).
+     Der QR-Code auf dem Arbeitsblatt führt zu w7.html: zuerst diese Übung, danach öffnet sich das Dialog-Spiel w7dialog.html.
      Besonderheiten: zufaellig: true = Karten auf jedem Handy in anderer Reihenfolge;
      nurKnoepfe = nur diese Antworten stehen auf der Karte. Jeder falsche Satz verletzt GENAU EINE Regel –
      beim Ändern darauf achten, sonst ist die Antwort nicht mehr eindeutig.
@@ -975,7 +975,9 @@ var INHALTE = {
         tipp: 'Ist eine Nachfrage dasselbe wie eine Rechtfertigung?' }
     ],
     merksatz: '**Feedback geben:** mit etwas **Positivem** beginnen, **konkret** sein, **beschreiben**, über das **Verhalten** sprechen, **Ich-Form**, ein **Wunsch** am Ende. **Feedback annehmen:** **ausreden lassen**, nachfragen statt rechtfertigen, **danken**.',
-    danach: 'Sehr gut! Legen Sie das Handy weg. Gleich geht es **gemeinsam** weiter.'
+    danach: 'Sehr gut! Sie kennen die Feedbackregeln.',
+    // schaltet das Dialog-Spiel „Das leere Bett“ für 12 Stunden frei (w7dialog-inhalte.js, freischaltung)
+    schaltetFrei: { ziel: 'w7dialog.html', text: '🔓 Das Spiel **„Das leere Bett“** ist jetzt offen.', knopf: 'Zum Spiel' }
   },
 
   /* ========================================================================

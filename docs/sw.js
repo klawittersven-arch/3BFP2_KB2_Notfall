@@ -3,16 +3,18 @@
  * sonst die gespeicherte Fassung – Textänderungen kommen so sofort an.
  * Nach größeren Änderungen VERSION erhöhen ('v2', 'v3' …). */
 'use strict';
-var VERSION = 'v24';
+var VERSION = 'v25';
 var CACHE = 'kb2-notfall-' + VERSION;
 var ZEITLIMIT_MS = 4000;
 var DATEIEN = ['./', 'index.html', 'inhalte.js', 'einstellungen.js', 'anmeldung.js', 'app.js', 'style.css',
   'ab1a.html', 'ab1b.html', 'ab2a.html', 'ab2c.html', 'ab2d.html', 'ab3a.html', 'kb2ab02.html', 'kb2ab03.html', 'kb2ab04.html', 'kb2ab05.html', 'kb2ab06.html', 'kb2ab07.html', 'kb2ab08.html', 'kb2ab09.html',
-  'w7.html', 'w7rollen.html', 'w7feedback.html',
+  'w7.html', 'w7feedback.html', 'w7dialog.html', 'w7dialog-inhalte.js',
   'spiel.html', 'spiel.js', 'spiel.css', 'pixel.js', 'logo-kbs.png',
   'fall.html', 'fall.js', 'fall.css', 'fall-inhalte.js',
   'safer.html', 'safer.js', 'safer.css', 'safer-inhalte.js',
   'bilder/safer/aufgewuehlt.jpg', 'bilder/safer/traurig.jpg', 'bilder/safer/verschlossen.jpg', 'bilder/safer/ruhiger.jpg',
+  'bilder/w7/bett.jpg', 'bilder/w7/freundlich.jpg', 'bilder/w7/erschrocken.jpg', 'bilder/w7/traurig.jpg',
+  'bilder/w7/wuetend.jpg', 'bilder/w7/verschlossen.jpg', 'bilder/w7/ruhiger.jpg', 'bilder/w7/besuch.jpg',
   'bilder/kaltstart-klein.jpg', 'bilder/station1-klein.jpg', 'bilder/station2-klein.jpg',
   'bilder/station4-klein.jpg', 'bilder/station7-klein.jpg', 'bilder/personen-klein.jpg'];
 
