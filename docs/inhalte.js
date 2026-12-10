@@ -927,7 +927,8 @@ var INHALTE = {
         '**6 Wunsch, kein Befehl:** „Ich wünsche mir …“ Nicht: „Du musst …!“'
       ]
     },
-    mindestens: 8,
+    mindestens: 0,   // keine zweite Hürde: Es zählen nur die Herzen
+    herzen: 6,       // 12 Karten mit mehreren Antworten: 5 Fehler sind frei, der 6. startet die Übung neu (nach 15 s Pause)
     karten: [
       { nummer: 1, richtig: 'O',
         text: '„Mir hat gefallen, dass du gefragt hast, ob Frau Keller sitzt. Nach der Nachricht hast du sofort weitergesprochen. Ich wünsche mir dort eine kurze Pause.“',

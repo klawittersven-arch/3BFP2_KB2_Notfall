@@ -73,6 +73,8 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     await page.reload(); pruefe((await folge()).join() === f1.join(), 'Reihenfolge bleibt nach dem Neuladen');
     pruefe(await breit(page), 'kein waagerechtes Scrollen');
     const karte = pos => page.locator('.karte').nth(pos);
+    const herzenJetzt = () => page.locator('.herz:not(.herz-weg)').count();
+    pruefe(U.herzen === 6 && await herzenJetzt() === 6, 'Start mit 6 Herzen');
     const knopf = (pos, ku) => karte(pos).locator(`[data-kuerzel="${ku}"]`);
     const pruefen = pos => karte(pos).locator('.pruefen');
     const loese = async (pos, folge) => { for (const x of folge) if (await knopf(pos, x).getAttribute('aria-pressed') !== 'true') await knopf(pos, x).click(); await pruefen(pos).click(); };
@@ -89,7 +91,9 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     pruefe(t.includes('1 richtig gefunden') && t.includes('1 fehlt noch') && !t.includes('zu viel') && t.includes('Tipp'), 'Zwischenstand: 1 gefunden, 1 fehlt noch');
     pruefe(await pruefen(p5).isDisabled(), 'dieselbe Auswahl kann man nicht noch einmal prüfen');
     await karte(p5).scrollIntoViewIfNeeded(); await bild(page, 'w7feedback_tipp');
+    pruefe(await herzenJetzt() === 5, 'ein Fehler kostet ein Herz');
     await page.reload(); await page.waitForSelector('.karte');
+    pruefe(await herzenJetzt() === 5, 'Herzen bleiben nach dem Neuladen');
     pruefe(await knopf(p5, 'B').getAttribute('aria-pressed') === 'true', 'Auswahl bleibt nach dem Neuladen');
     await knopf(p5, 'W').click(); await knopf(p5, 'K').click(); await pruefen(p5).click();
     pruefe((await karte(p5).locator('.rueckmeldung').innerText()).includes('1 zu viel'), 'Zwischenstand: 1 zu viel');
@@ -140,6 +144,34 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     let anders = false; for (let v = 0; v < 4 && !anders; v++) { await page.click('#noch-einmal'); anders = (await folge()).join() !== f1.join(); }
     pruefe(anders, '„Noch einmal üben“ mischt neu');
     pruefe(!fehler.length, 'keine Fehler: ' + fehler.join(' | '));
+    await ctx.close();
+  }
+  // ---------- Herzen: 6 Fehler → Pause und Neustart, das Spiel bleibt zu ----------
+  {
+    const ctx = await browser.newContext(handy); await vorbereiten(ctx, '');
+    const page = await ctx.newPage();
+    await page.goto(basis + 'w7feedback.html'); await page.waitForSelector('.karte');
+    const folge = async () => page.evaluate(() => JSON.parse(sessionStorage.getItem('kb2-notfall-w7feedback-folge')));
+    const f = await folge();
+    const tippe = async (pos, wahl) => { const k = page.locator('.karte').nth(pos); for (const x of wahl) await k.locator(`[data-kuerzel="${x}"]`).click(); await k.locator('.pruefen').click(); };
+    await tippe(0, U.karten[f[0]].richtig);
+    for (let p = 1; p <= 5; p++) await tippe(p, 'PKBVIW');   // alle 6 Regeln ist nie richtig
+    pruefe(await page.locator('.herz:not(.herz-weg)').count() === 1 && (await page.textContent('#fortschritt-text')).includes('1 von 12'), '5 Fehler: noch 1 Herz, Fortschritt bleibt');
+    await page.locator('.karte').nth(5).scrollIntoViewIfNeeded(); await bild(page, 'w7feedback_einherz');
+    await tippe(6, 'PKBVIW');
+    pruefe((await page.textContent('#zu-schnell')).includes('Keine Herzen mehr') && (await page.textContent('#fortschritt-text')).includes('0 von 12'), '6. Fehler: Übung beginnt von vorn');
+    pruefe(await page.locator('.herz:not(.herz-weg)').count() === 6 && await page.locator('.karte .antwort').first().isDisabled() && await page.locator('.ist-gewaehlt').count() === 0, 'wieder 6 Herzen, während der Pause gesperrt, nichts gewählt');
+    await page.waitForTimeout(300); await bild(page, 'w7feedback_pause');
+    await page.goto(basis + 'w7dialog.html'); pruefe(await page.isVisible('#sf-gesperrt'), 'ohne gelöste Übung bleibt das Spiel zu');
+    await page.evaluate(() => localStorage.setItem('kb2-notfall-w7feedback-pause', JSON.stringify(Date.now() - 1)));
+    await page.goto(basis + 'w7feedback.html'); await page.waitForSelector('.karte');
+    pruefe(!(await page.locator('.karte .antwort').first().isDisabled()), 'nach der Pause geht es weiter');
+    const g = await folge();
+    for (let p = 0; p < 12; p++) if (p < 5) await tippe(p, 'PKBVIW');
+    for (let p = 0; p < 12; p++) { const k = page.locator('.karte').nth(p), r = U.karten[g[p]].richtig;
+      for (const x of 'PKBVIWO') if ((await k.locator(`[data-kuerzel="${x}"]`).getAttribute('aria-pressed') === 'true') !== r.includes(x)) await k.locator(`[data-kuerzel="${x}"]`).click();
+      await k.locator('.pruefen').click(); }
+    pruefe(await page.isVisible('#frei-start'), 'mit 5 Fehlern und einem Herz geschafft: Spiel öffnet sich, keine weitere Hürde');
     await ctx.close();
   }
   // ---------- Gesprächsbaum: alle Wege ----------

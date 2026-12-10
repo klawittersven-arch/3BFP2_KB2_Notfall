@@ -129,13 +129,20 @@
     herzLeiste = document.createElement('div');
     herzLeiste.className = 'herz-leiste';
     document.getElementById('uebung-teil').insertBefore(herzLeiste, zuSchnellEl);
+    if (MEHRFACH) { // hohe Karten: beim Scrollen bleibt nur die schmale Herzreihe stehen (unter dem Fortschritt), der Text steht darunter
+      herzLeiste.classList.add('herz-leiste-schmal');
+      var herzRegel = document.createElement('p');
+      herzRegel.className = 'herz-regel';
+      herzRegel.textContent = ersetze(A.herzenText, { s: Math.round(PAUSE_MS / 1000) });
+      document.getElementById('uebung-teil').insertBefore(herzRegel, zuSchnellEl);
+    }
   }
   function zeichneHerzen(wackeln) {
     if (!herzLeiste) return;
     var h = '';
     for (var x = 0; x < HERZEN; x++) h += '<span class="herz' + (x < herzen ? '' : ' herz-weg') + '">' + (x < herzen ? '❤️' : '🤍') + '</span>';
     herzLeiste.innerHTML = '<span class="herzen-reihe" role="img" aria-label="' + herzen + ' von ' + HERZEN + ' Herzen">' + h + '</span>' +
-      '<span class="herz-text">' + esc(ersetze(A.herzenText, { s: Math.round(PAUSE_MS / 1000) })) + '</span>';
+      (MEHRFACH ? '' : '<span class="herz-text">' + esc(ersetze(A.herzenText, { s: Math.round(PAUSE_MS / 1000) })) + '</span>');
     if (wackeln) { herzLeiste.classList.remove('wackeln'); void herzLeiste.offsetWidth; herzLeiste.classList.add('wackeln'); }
   }
   zeichneHerzen(false);
@@ -445,6 +452,13 @@
   ordne(false);
   kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
   aktualisiere(false);
+  if (herzLeiste && MEHRFACH) { // Herzreihe genau unter die stehende Fortschrittszeile setzen
+    var setzeHerzen = function () { var f = document.querySelector('.fortschritt'); herzLeiste.style.top = (f.offsetHeight || 46) + 2 + 'px'; };
+    setzeHerzen();
+    window.addEventListener('resize', setzeHerzen);
+    window.addEventListener('load', setzeHerzen);
+    document.addEventListener('click', setzeHerzen);
+  }
   // Seite während der Pause neu geladen: Hinweis mit Countdown wieder zeigen
   if (HERZEN && pauseRest()) zeigeHinweis(A.herzenWegTitel, ersetze(A.herzenWegText, { x: HERZEN }));
 
