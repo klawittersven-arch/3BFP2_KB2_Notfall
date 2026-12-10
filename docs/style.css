@@ -195,3 +195,22 @@ a { color: var(--petrol); }
 .herz-text { font-size: 15px; color: #5b3a37; }
 .herz-leiste.wackeln { animation: herz-wackeln .45s ease; }
 @keyframes herz-wackeln { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+/* ---------- Regeln als Antworten (w7feedback): immer untereinander ---------- */
+.knoepfe.knoepfe-regeln { grid-template-columns: 1fr; }
+.knoepfe-regeln .antwort { justify-content: flex-start; padding: 8px 14px; text-align: left; }
+
+/* ---------- w7.html / w7rollen.html: Auswahl und Rollenkarten ---------- */
+.wahl { display: block; width: 100%; margin: 0 0 14px; padding: 16px; border: 2px solid var(--petrol); border-radius: 12px; background: #fff; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.wahl:hover { background: var(--hellblau); }
+.wahl:focus-visible, .rolle:focus-visible { outline: 3px solid #0B5CAD; outline-offset: 2px; }
+.wahl strong { display: block; font-size: 20px; color: var(--dunkelpetrol); }
+.rollen { display: grid; gap: 8px; margin: 0 0 16px; }
+.rolle { min-height: 54px; padding: 8px 14px; border: 2px solid var(--petrol); border-radius: 10px; background: #fff; color: var(--dunkelpetrol); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.rolle[aria-pressed="true"] { background: var(--petrol); color: #fff; }
+.rollenkarte { border: 3px solid var(--petrol); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; }
+.rollenkarte h2 { margin: 0 0 8px; font-size: 21px; color: var(--dunkelpetrol); }
+.rollenkarte h3 { margin: 14px 0 4px; font-size: 18px; color: var(--petrol); }
+.rollenkarte p { margin: 0 0 8px; }
+.rollenkarte ul { margin: 0 0 8px; padding-left: 22px; }
+.rollenkarte li { margin: 4px 0; }

@@ -5,11 +5,11 @@ Das Dialog-Spiel safer.html (raum ab4) hat eine eigene Seite und wird hier nicht
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
-IDS = ["ab1a", "ab1b", "ab2a", "ab2c", "ab3a", "kb2ab02", "kb2ab03", "kb2ab04", "kb2ab05", "kb2ab06", "kb2ab07", "kb2ab08", "kb2ab09"]
+IDS = ["ab1a", "ab1b", "ab2a", "ab2c", "ab3a", "kb2ab02", "kb2ab03", "kb2ab04", "kb2ab05", "kb2ab06", "kb2ab07", "kb2ab08", "kb2ab09", "w7feedback"]
 ABS = {"ab1": "KB II – Menschen im Notfall", "ab2": "KB II – Psychologische Erste Hilfe",
        "ab3": "KB II – Informationen geben in Krisen",
        "ab4": "KB II – Krisenintervention nach dem SAFER-Modell",
-       "kb2w1": "KB II", "kb2w2": "KB II", "kb2w3": "KB II", "kb2w4": "KB II"}
+       "kb2w1": "KB II", "kb2w2": "KB II", "kb2w3": "KB II", "kb2w4": "KB II", "kb2w7": "KB II"}
 # zusätzliche Inhalte-Dateien je Raum (z. B. das Dialog-Spiel „Das SAFER-Gespräch“ in raum ab4)
 EXTRA = {"ab4": ["safer-inhalte.js"]}
 KLASSEN = {"k1": ("3BFP2/1", "3bfp2-1"), "k2": ("3BFP2/2", "3bfp2-2")}

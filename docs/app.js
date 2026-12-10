@@ -150,17 +150,43 @@
   var kartenBox = document.getElementById('karten');
   var kartenEl = [];
 
+  // Optional je Karte: „nurKnoepfe: ['OK', 'POS']“ – die Karte zeigt nur diese Auswahl aus U.knoepfe
+  function knoepfeFuer(k) {
+    return k.nurKnoepfe ? U.knoepfe.filter(function (b) { return k.nurKnoepfe.indexOf(b.kuerzel) >= 0; }) : U.knoepfe;
+  }
+
+  // Optional: „zufaellig: true“ – die Karten stehen auf jedem Handy in anderer Reihenfolge (nach Neustart neu gemischt).
+  // Auf dem Handy zählt die Nummer dann nur die Position; gemeldet wird weiter k.nummer.
+  var FOLGE = SPEICHER + '-folge';
+  function mische() {
+    var f = U.karten.map(function (_, i) { return i; });
+    for (var i = f.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = f[i]; f[i] = f[j]; f[j] = t; }
+    speichere(FOLGE, f);
+    return f;
+  }
+  function ordne(neu) {
+    if (!U.zufaellig) return;
+    var f = neu ? null : lade(FOLGE);
+    if (!f || f.length !== U.karten.length) f = mische();
+    f.forEach(function (i, pos) {
+      kartenEl[i].querySelector('.nummer').textContent = pos + 1;
+      kartenEl[i].querySelector('.knoepfe').setAttribute('aria-label', 'Antwort zu Karte ' + (pos + 1));
+      kartenBox.appendChild(kartenEl[i]);
+    });
+  }
+
   U.karten.forEach(function (k, i) {
     var el = document.createElement('section');
     el.className = 'karte';
     el.setAttribute('aria-labelledby', 'k' + i + '-text');
-    var knoepfe = U.knoepfe.map(function (b) {
+    var auswahl = knoepfeFuer(k);
+    var knoepfe = auswahl.map(function (b) {
       return '<button type="button" class="antwort" data-kuerzel="' + esc(b.kuerzel) + '">' +
         '<span class="symbol" aria-hidden="true"></span><span class="beschriftung">' + esc(b.text) + '</span></button>';
     }).join('');
     el.innerHTML =
       '<p class="karte-text" id="k' + i + '-text"><span class="nummer">' + esc(k.nummer) + '</span>' + fmt(k.text) + '</p>' +
-      '<div class="knoepfe knoepfe-' + U.knoepfe.length + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : '')) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
+      '<div class="knoepfe knoepfe-' + auswahl.length + (k.nurKnoepfe ? ' knoepfe-regeln' : '') + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : '')) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
       '<div class="rueckmeldung" role="status" aria-live="polite"></div>';
     kartenBox.appendChild(el);
     kartenEl.push(el);
@@ -340,6 +366,7 @@
     herzen = HERZEN;
     if (HERZEN) speichere(HERZ_SPEICHER, herzen);
     zeichneHerzen(false);
+    ordne(true);
     var l = lokal();
     if (l) {
       var geloest = lade(GELOEST, l) || {};
@@ -354,6 +381,7 @@
 
   document.getElementById('noch-einmal').addEventListener('click', zuruecksetzen);
 
+  ordne(false);
   kartenEl.forEach(function (el, i) { zeichneKarte(i, false); });
   aktualisiere(false);
   // Seite während der Pause neu geladen: Hinweis mit Countdown wieder zeigen

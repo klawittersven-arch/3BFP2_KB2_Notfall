@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#25434B">
+<meta name="referrer" content="no-referrer">
+<title>Rollenspiel: Frau Keller kommt ins Pflegeheim</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Freiwilliges zweites Rollenspiel: Texte stehen direkt hier. Keine Namen, es wird nichts gesendet. -->
+<header class="kopf">
+  <p class="kopfzeile">KB II – Ein schwieriges Telefonat üben</p>
+  <h1>Frau Keller kommt ins Pflegeheim</h1>
+</header>
+<main class="inhalt">
+  <p class="anweisung"><strong>Am nächsten Tag:</strong> Frau Keller, die Tochter von Frau Maler, kommt ins Pflegeheim Sonnenhalde. Sie haben ihr in Ruhe erklärt, was passiert ist. Frau Keller schweigt lange. Dann wird sie laut.</p>
+  <p><strong>Wer sind Sie?</strong> Jede Person liest nur die eigene Karte.</p>
+  <div class="rollen" role="group" aria-label="Rolle wählen">
+    <button type="button" class="rolle" data-rolle="pflege" aria-pressed="false">Pflegefachperson</button>
+    <button type="button" class="rolle" data-rolle="tochter" aria-pressed="false">Frau Keller (Tochter)</button>
+    <button type="button" class="rolle" data-rolle="beobachtung" aria-pressed="false">Beobachtung und Timer</button>
+  </div>
+
+  <section class="rollenkarte" id="pflege" hidden>
+    <h2>Sie sind die Pflegefachperson</h2>
+    <p><strong>Ihr Auftrag:</strong> Gehen Sie zuerst auf das Gefühl ein. Benutzen Sie <strong>mindestens zwei NURSE-Elemente</strong>. Bieten Sie dann Hilfe an.</p>
+    <h3>Satzanfänge</h3>
+    <ul>
+      <li>„Ich merke, dass Sie …“</li>
+      <li>„Ich kann gut verstehen, dass …“</li>
+      <li>„Man merkt, wie sehr Sie …“</li>
+      <li>„Wenn Sie möchten, kann ich …“</li>
+      <li>„Was beschäftigt Sie am meisten?“</li>
+    </ul>
+    <h3>Das können Sie anbieten</h3>
+    <p>zusammen im Krankenhaus anrufen · ein Gespräch mit der Wohnbereichsleitung</p>
+    <h3>Vorsicht</h3>
+    <p>Nicht rechtfertigen. Nicht beschwichtigen. Niemandem die Schuld geben. Wie es Frau Maler heute geht, wissen Sie nicht.</p>
+  </section>
+
+  <section class="rollenkarte" id="tochter" hidden>
+    <h2>Sie sind Frau Keller</h2>
+    <p>Sie haben kaum geschlafen. Sie haben Angst um Ihre Mutter. Sie haben Schuldgefühle, und Sie sind wütend.</p>
+    <h3>Sie beginnen</h3>
+    <p>„Ich habe sie doch erst vorgestern zu Ihnen gebracht! Warum hat denn niemand gemerkt, dass es meiner Mutter schlecht ging?“</p>
+    <h3>So reagieren Sie</h3>
+    <ul>
+      <li>Die Pflegefachperson spricht über Ihr <strong>Gefühl</strong>: Sie werden ruhiger. „Ich hätte gestern früh noch anrufen sollen …“</li>
+      <li>Sie <strong>rechtfertigt sich</strong> oder sagt „Beruhigen Sie sich“: Sie werden lauter. „Sie sind doch die Profis!“</li>
+      <li>Sie bietet <strong>Hilfe</strong> an: Sie nehmen die Hilfe an und bedanken sich.</li>
+    </ul>
+  </section>
+
+  <section class="rollenkarte" id="beobachtung" hidden>
+    <h2>Sie beobachten</h2>
+    <p>Stellen Sie den Timer auf <strong>höchstens 3 Minuten</strong>. Greifen Sie nicht ein.</p>
+    <h3>Achten Sie darauf</h3>
+    <ul>
+      <li>Welche NURSE-Elemente hören Sie? Merken Sie sich einen Satz genau.</li>
+      <li>Wann wird Frau Keller ruhiger? Wann wird sie lauter?</li>
+    </ul>
+    <h3>Danach: Feedback nach den Regeln</h3>
+    <p>„Mir hat gefallen, dass …“<br>„Mir ist aufgefallen, dass …“<br>„Ich wünsche mir, dass …“</p>
+  </section>
+
+  <a class="knopf knopf-zweit" href="w7.html">← Zurück zur Auswahl</a>
+</main>
+<script>
+(function () {
+  'use strict';
+  var knoepfe = document.querySelectorAll('.rolle');
+  Array.prototype.forEach.call(knoepfe, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(knoepfe, function (x) {
+        var an = x === b;
+        x.setAttribute('aria-pressed', an ? 'true' : 'false');
+        document.getElementById(x.getAttribute('data-rolle')).hidden = !an;
+      });
+    });
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

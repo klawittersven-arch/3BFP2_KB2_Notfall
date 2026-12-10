@@ -162,7 +162,7 @@
         liste.slice(0, 3).map(function (o, i) {
           var karte = U.karten.filter(function (k) { return k.nummer === o.nr; })[0];
           return '<li><button type="button" class="l-oft-knopf" data-uebung="' + uid + '" data-index="' + i + '">' +
-            '<strong>' + (DIALOG ? 'Szene ' : 'Karte ') + o.nr + ' · ' + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 90)) + '</button></li>';
+            '<strong>' + (U.zufaellig ? '' : (DIALOG ? 'Szene ' : 'Karte ') + o.nr + ' · ') + o.anzahl + '×</strong> ' + esc(kurz(karte ? karte.text : '', 90)) + '</button></li>';
         }).join('') + '</ol>' : '';
       var proz = function (x) { return gesamt ? (100 * x / gesamt) : 0; };
       return '<section class="l-karte" data-uebung="' + uid + '">' +
@@ -215,7 +215,8 @@
     if (!k) return;
     var DIALOG = U.art === 'dialog';
     // Dialog: jede Szene hat eigene Antworten; „richtig“ = alle hilfreichen (wert > 0)
-    var knoepfeListe = k.antworten ? k.antworten.map(function (a) { return { kuerzel: a.kuerzel, text: a.text }; }) : U.knoepfe;
+    var knoepfeListe = k.antworten ? k.antworten.map(function (a) { return { kuerzel: a.kuerzel, text: a.text }; })
+      : (k.nurKnoepfe ? U.knoepfe.filter(function (b) { return k.nurKnoepfe.indexOf(b.kuerzel) >= 0; }) : U.knoepfe);
     var richtige = k.antworten ? k.antworten.filter(function (a) { return a.wert > 0; }).map(function (a) { return a.kuerzel; })
       : (Array.isArray(k.richtig) ? k.richtig : [k.richtig]);
     if (!ansicht) {

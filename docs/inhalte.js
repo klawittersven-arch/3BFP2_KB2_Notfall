@@ -3,6 +3,7 @@
    Woche 1: AB 1 „Menschen im Notfall“ und AB 2 „Psychologische Erste Hilfe“
    Woche 4: AB „Informationen geben in Krisen“ (raum 'ab3')
    TB 2 neu ab KW 49, Woche 1: „Psychosoziale Unterstützung im Notfall“ und „Gesprächshemmer im Notfall vermeiden“ (raum 'kb2w1')
+   Telefonat mit Frau Keller, Rollenspiel mit Feedback: „Welche Regel ist verletzt?“ (raum 'kb2w7')
    ==========================================================================
 
    In dieser Datei stehen ALLE Texte der Übungen.
@@ -30,6 +31,7 @@
      hilfe       – (optional) aufklappbarer Hilfe-Kasten: titel + punkte
      mindestens  – so viele Karten müssen beim ERSTEN Versuch richtig sein,
                    sonst gibt es statt des Merksatzes „Nicht einfach durchklicken!“
+     zufaellig   – (optional) true = Karten auf jedem Handy in anderer Reihenfolge
      karten      – die Aussagen (siehe unten)
      merksatz    – erscheint erst, wenn alle Karten gelöst sind („Das Wichtigste in Kürze“)
      danach      – Hinweis nach dem Lösen unter „Übung 1 abgeschlossen!“: welche Aufgabe auf dem
@@ -43,6 +45,7 @@
      erklaerung  – erscheint, wenn richtig geantwortet wurde
                    (bei mehreren richtigen Antworten auch je Antwort: { SICH: '…', BER: '…' })
      tipp        – erscheint nach einer falschen Antwort (die Lösung wird nie verraten)
+     nurKnoepfe  – (optional) nur diese Knöpfe (Kürzel) stehen auf der Karte, z. B. ['OK', 'POS', 'ICH']
 
    ========================================================================== */
 
@@ -879,6 +882,100 @@ var INHALTE = {
     ],
     merksatz: '**Feedback geben:** mit dem **Positiven** beginnen, **konkret** und **beschreibend**, in der **Ich-Form**, auf das **Verhalten** bezogen, **nicht zu viel** auf einmal. **Feedback annehmen:** **zuhören**, ausreden lassen, **nicht rechtfertigen**, **danken**, später nachdenken.',
     danach: 'Jetzt geht es weiter mit dem Rollenspiel auf dem Arbeitsblatt!'
+  },
+
+  /* ========================================================================
+     Telefonat mit Frau Keller (Rollenspiel SPIKES/NURSE mit Feedback) · raum 'kb2w7'
+     Der QR-Code auf dem Arbeitsblatt führt zu w7.html (Auswahl: Rollenspiel w7rollen.html oder diese Übung).
+     Besonderheiten: zufaellig: true = Karten auf jedem Handy in anderer Reihenfolge;
+     nurKnoepfe = nur diese Antworten stehen auf der Karte. Jeder falsche Satz verletzt GENAU EINE Regel –
+     beim Ändern darauf achten, sonst ist die Antwort nicht mehr eindeutig.
+     ======================================================================== */
+  w7feedback: {
+    ab: 'Ein schwieriges Telefonat üben',
+    raum: 'kb2w7',
+    titel: 'Übung: Welche Regel ist verletzt?',
+    anweisung: 'Nach dem Rollenspiel gibt es **Feedback**. Lesen Sie jeden Satz genau: Sind **alle Regeln eingehalten**? Wenn nicht: **Welche Regel** ist verletzt?',
+    zufaellig: true,
+    knoepfe: [
+      { kuerzel: 'OK', text: 'alle Regeln eingehalten' },
+      { kuerzel: 'POS', text: 'beginnt nicht positiv' },
+      { kuerzel: 'KON', text: 'nicht konkret' },
+      { kuerzel: 'BEW', text: 'bewertet, statt zu beschreiben' },
+      { kuerzel: 'PER', text: 'Person statt Verhalten' },
+      { kuerzel: 'ICH', text: 'keine Ich-Form („man“)' },
+      { kuerzel: 'BEF', text: 'Befehl statt Wunsch' },
+      { kuerzel: 'AUS', text: 'lässt nicht ausreden' },
+      { kuerzel: 'REC', text: 'rechtfertigt sich' },
+      { kuerzel: 'DAN', text: 'bedankt sich nicht' }
+    ],
+    hilfe: {
+      titel: 'Hilfe: Die Regeln',
+      punkte: [
+        '**Feedback geben:** mit etwas **Positivem** beginnen',
+        '**konkret** sein: Was haben Sie gehört oder gesehen?',
+        '**beschreiben**, nicht bewerten',
+        'über das **Verhalten** sprechen, nicht über die Person',
+        'in der **Ich-Form** sprechen, nicht mit „man“',
+        'einen **Wunsch** sagen, keinen Befehl',
+        '**Feedback annehmen:** zuhören und **ausreden lassen**',
+        'nachfragen ist gut, aber **nicht rechtfertigen**',
+        'sich **bedanken**'
+      ]
+    },
+    mindestens: 8,
+    karten: [
+      { nummer: 1, richtig: 'OK', nurKnoepfe: ['OK', 'POS', 'PER', 'BEF'],
+        text: '„Mir hat gefallen, dass du gefragt hast, ob Frau Keller gerade sitzt. Nach der Nachricht hast du sofort weitergeredet. Ich wünsche mir dort eine kurze Pause.“',
+        erklaerung: '**Alles eingehalten:** positiver Anfang, konkret beschrieben, Ich-Form und ein Wunsch.',
+        tipp: 'Prüfen Sie: Wie beginnt das Feedback? Wie endet es?' },
+      { nummer: 2, richtig: 'POS', nurKnoepfe: ['OK', 'POS', 'ICH', 'BEF'],
+        text: '„Mir ist aufgefallen, dass du nach der Nachricht keine Pause gemacht hast. Ich wünsche mir, dass du dort kurz wartest.“',
+        erklaerung: 'Das Feedback beginnt sofort mit Kritik. Besser zuerst: „Mir hat gefallen, dass …“',
+        tipp: 'Lesen Sie den ersten Satz noch einmal: Ist das Lob oder Kritik?' },
+      { nummer: 3, richtig: 'KON', nurKnoepfe: ['OK', 'POS', 'KON', 'PER'],
+        text: '„Mir hat dein Anfang gefallen. Später war etwas nicht so klar für mich. Ich wünsche mir, dass du es nächstes Mal anders machst.“',
+        erklaerung: '„Etwas“ und „anders“ helfen nicht. Besser: genau sagen, was Sie gehört oder gesehen haben.',
+        tipp: 'Weiß die Person jetzt genau, was sie ändern soll?' },
+      { nummer: 4, richtig: 'BEW', nurKnoepfe: ['OK', 'POS', 'BEW', 'ICH'],
+        text: '„Mir hat gefallen, dass du ruhig gesprochen hast. Dein Satz ‚Wir haben alles richtig gemacht‘ war total schlecht. Ich wünsche mir dort einen Satz zum Gefühl.“',
+        erklaerung: '„Total schlecht“ ist eine Note. Besser beschreiben: „Bei diesem Satz wurde Frau Keller lauter.“',
+        tipp: 'Wird hier beschrieben, was passiert ist – oder gibt es eine Note?' },
+      { nummer: 5, richtig: 'PER', nurKnoepfe: ['OK', 'POS', 'KON', 'PER'],
+        text: '„Mir hat deine freundliche Begrüßung gefallen. Nach der Nachricht hast du gleich weitergeredet. Du bist einfach ein ungeduldiger Mensch.“',
+        erklaerung: '„Du bist …“ trifft die ganze Person. Besser beim Verhalten bleiben: „Du hast gleich weitergeredet.“',
+        tipp: 'Geht es im letzten Satz um das Gespräch – oder um den ganzen Menschen?' },
+      { nummer: 6, richtig: 'ICH', nurKnoepfe: ['OK', 'POS', 'KON', 'ICH'],
+        text: '„Du hast dich am Anfang mit Namen vorgestellt, das war hilfreich. Nach der Nachricht hätte man aber eine Pause machen sollen.“',
+        erklaerung: 'Wer ist „man“? Besser in der Ich-Form: „Ich habe nach der Nachricht eine Pause vermisst.“',
+        tipp: 'Wer spricht hier? Suchen Sie das Wort „ich“.' },
+      { nummer: 7, richtig: 'BEF', nurKnoepfe: ['OK', 'POS', 'KON', 'BEF'],
+        text: '„Mir hat gefallen, dass du offen nachgefragt hast. Bei der Nachricht habe ich dich sehr schnell sprechen gehört. Nächstes Mal musst du langsamer reden!“',
+        erklaerung: '„Du musst …!“ ist ein Befehl. Besser als Wunsch: „Ich wünsche mir, dass du langsamer sprichst.“',
+        tipp: 'Wie klingt der letzte Satz – wie ein Wunsch?' },
+      { nummer: 8, richtig: 'OK', nurKnoepfe: ['OK', 'KON', 'BEW', 'ICH'],
+        text: '„Mir hat dein Satz gefallen: ‚Ich merke, dass Sie sehr erschrocken sind.‘ Am Ende habe ich die Telefonnummer der Klinik nicht gehört. Ich wünsche mir, dass du sie nächstes Mal nennst.“',
+        erklaerung: '**Alles eingehalten:** positiv begonnen, genau beschrieben, Ich-Form, ein klarer Wunsch.',
+        tipp: 'Sagt die Person genau, was sie gehört und was sie nicht gehört hat?' },
+      { nummer: 9, richtig: 'AUS', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
+        text: '*Feedback annehmen:* Die beobachtende Person beginnt: „Mir ist aufgefallen, dass du …“ Die Pflegefachperson unterbricht: „Das weiß ich schon! Danke.“',
+        erklaerung: 'Wer unterbricht, hört das Feedback nicht. Erst zuhören und ausreden lassen.',
+        tipp: 'Konnte die beobachtende Person ihren Satz zu Ende sprechen?' },
+      { nummer: 10, richtig: 'REC', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
+        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann sagt sie: „Ja, aber Frau Keller hat mich so nervös gemacht, da ging es nicht anders. Trotzdem danke.“',
+        erklaerung: '„Ja, aber …“ ist eine Rechtfertigung. Feedback muss man nicht erklären oder verteidigen.',
+        tipp: 'Achten Sie auf die ersten zwei Wörter nach dem Zuhören.' },
+      { nummer: 11, richtig: 'DAN', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
+        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann sagt sie: „Okay. Können wir jetzt die Rollen tauschen?“',
+        erklaerung: 'Es fehlt ein „Danke“. Feedback geben ist nicht leicht – ein kurzer Dank zeigt Respekt.',
+        tipp: 'Zuhören: ja. Verteidigen: nein. Was fehlt noch?' },
+      { nummer: 12, richtig: 'OK', nurKnoepfe: ['OK', 'AUS', 'REC', 'DAN'],
+        text: '*Feedback annehmen:* Die Pflegefachperson hört bis zum Ende zu. Dann fragt sie: „An welcher Stelle war ich zu schnell?“ Sie hört die Antwort und sagt: „Danke, darauf achte ich.“',
+        erklaerung: '**Alles eingehalten:** zuhören, nachfragen, wenn etwas unklar ist, und sich bedanken.',
+        tipp: 'Ist eine Nachfrage dasselbe wie eine Rechtfertigung?' }
+    ],
+    merksatz: '**Feedback geben:** mit etwas **Positivem** beginnen, **konkret** sein, **beschreiben**, über das **Verhalten** sprechen, **Ich-Form**, ein **Wunsch** am Ende. **Feedback annehmen:** **ausreden lassen**, nachfragen statt rechtfertigen, **danken**.',
+    danach: 'Sehr gut! Legen Sie das Handy weg. Gleich geht es **gemeinsam** weiter.'
   },
 
   /* ========================================================================

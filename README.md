@@ -24,6 +24,18 @@ Die SuS gelangen **nur über die QR-Codes** zu den Übungen. Die Startseite
 |---|---|---|
 | Informationen geben in Krisen (raum `ab3`) | Übung (für die Schnellen): Hilfreich oder ungünstig? – 4 Herzen (3 Fehler frei, der 4. startet nach 15 s Pause neu) | `…/ab3a.html` |
 
+## Übungen zum Rollenspiel „Ein schwieriges Telefonat üben“ (Woche 7, raum `kb2w7`)
+
+Freiwillig, für die Schnellen. Der **eine** QR-Code auf dem Arbeitsblatt (`qr/qr_w7.png`) öffnet `…/w7.html` mit zwei Knöpfen:
+
+| Angebot | Adresse |
+|---|---|
+| Noch ein Rollenspiel: Frau Keller kommt ins Pflegeheim – Rollenkarten zum Antippen, ohne Namen, es wird nichts gesendet | `…/w7rollen.html` |
+| Übung: Welche Regel ist verletzt? – 12 Karten in zufälliger Reihenfolge, je vier Knöpfe | `…/w7feedback.html` |
+
+Neue Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `nurKnoepfe: ['OK', 'POS', …]` zeigt auf einer Karte
+nur eine Auswahl der Knöpfe. Auf der Lehrerseite stehen bei gemischten Übungen deshalb keine Kartennummern.
+
 ## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
 
 Zum AB „Krisenintervention nach dem SAFER-Modell“ (Teil 2, Kasten „Für die Schnellen“): `…/safer.html`, QR-Code `qr/qr_safer.png`.
@@ -112,6 +124,10 @@ Je Klasse und Arbeitsblatt ein eigener Link – am besten als Lesezeichen auf de
 Woche 4 – Informationen geben in Krisen:
 **3BFP2/1:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-1-ab3.html ·
 **3BFP2/2:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-2-ab3.html
+
+Woche 7 – Ein schwieriges Telefonat üben:
+**3BFP2/1:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-1-kb2w7.html ·
+**3BFP2/2:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-2-kb2w7.html
 
 - Je Übung eine Spalte: „17 von 22 fertig“, Balken und **alle Namen mit ihrem Stand**:
   **✓ 9/12** = fertig, 9 von 12 Karten beim ersten Versuch richtig · **⚠ 5/12** = fertig, aber zu wenige beim ersten
@@ -298,6 +314,7 @@ Die Arbeitsblätter und Lösungen liegen bewusst **nicht** in diesem Repository,
 - `node tests/uebungen.test.js` prüft mit Playwright alle Übungen in Handygröße (360 px), Namenseingabe mit
   Klassenwahl, Senden des Fortschritts, Schutz gegen Durchklicken, die Lehrerseiten je Klasse und das Belohnungsspiel
   (Freischaltung, Lauf, Bestleistung neben dem Namen; im Test zu `ab3a` dazugeschaltet) – mit nachgebildetem Server.
+- `node tests/w7.test.js` prüft Auswahlseite, Rollenkarten und die gemischte Übung zu den Feedbackregeln (Woche 7).
 - `node tests/fall.test.js` prüft die Fall-Einführung: Falltext unverändert (Prüfsumme), Ablauf mit Beamer und zwei Handys
   mit dem echten Worker (Kaltstart, Vorstellung, Ampel, Auflösen, Zurückspulen, Perspektiven mit KB, Begriffsparkplatz, Sichern, SW 13 mit Vergleich).
 - `cd server && node test/worker.test.js` prüft den Worker (Eingabeprüfung, Klassen-Räume, Entfernen, Leeren,
