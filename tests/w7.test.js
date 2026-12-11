@@ -40,7 +40,8 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     pruefe(/(schlecht|furchtbar|langweilig)/.test(k.text) === k.richtig.includes('B'), `Karte ${k.nummer}: Note`);
     pruefe(/[Ii]rgendetwas/.test(k.text) === k.richtig.includes('K'), `Karte ${k.nummer}: ungenau`);
     pruefe(/^„Mir hat/.test(k.text) === !k.richtig.includes('P'), `Karte ${k.nummer}: positiver Anfang`);
-    pruefe(/Ich wünsche mir/.test(k.text) === !k.richtig.includes('W'), `Karte ${k.nummer}: Wunsch`);
+    pruefe(/(Kannst du .*\?“$|Beim nächsten Mal könntest du|Ich fände es gut, wenn)/.test(k.text) === !k.richtig.includes('W'), `Karte ${k.nummer}: Wunsch oder Bitte`);
+    pruefe(!/wünsche mir/.test(k.text), `Karte ${k.nummer}: kein „Ich wünsche mir“ mehr`);
     pruefe(/(^|[ „])(ich|mir|mich) /i.test(k.text), `Karte ${k.nummer}: „ich“ oder „mir“ kommt vor`);
   }
   const zahl = n => U.karten.filter(k => (k.richtig === 'O' ? 0 : k.richtig.length) === n).length;
