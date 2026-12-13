@@ -43,6 +43,22 @@ Beamer: eine Seite je Klasse mit zwei Listen und getrennten Medaillen für die e
 Einstellungen in `inhalte.js`: `zufaellig: true` mischt die Karten je Handy; `mehrfach: true` erlaubt mehrere Antworten je Karte (wählen, dann „Prüfen“),
 `richtig` ist dann eine Buchstabenfolge wie `'BW'`, `'O'` = nichts verletzt; `schaltetFrei` öffnet nach der Übung eine andere Seite (Gegenstück: `freischaltung` in `w7dialog-inhalte.js`).
 
+## Woche 5 – Notfalleinwilligung (raum `kb2w5`, im Einsatz in der 3BFP2/2)
+
+Zwei Spiele zu den beiden Arbeitsblättern der Stunde „Notfalleinwilligung“ (gekürzte Fassung des AB von Frau Lohner):
+
+| Arbeitsblatt | Spiel | Adresse (QR-Code in `qr/`) |
+|---|---|---|
+| Darf ich das überhaupt? – Die wirksame Einwilligung | **Der Tresor mit drei Schlössern** (Aufgabe 1, für alle, nur tippen): 8 Fälle in zufälliger Reihenfolge. Die SuS wählen, welche Schlösser fehlen (einwilligungsfähig · aufgeklärt · freiwillig) oder „Tür auf“ (Entscheidung wirksam – auch eine Ablehnung). Falsch = 🚨 Alarm, der Tresor wackelt. | `…/w5tresor.html` |
+| Notfall: Wenn niemand gefragt werden kann | **Was wäre, wenn …?** (Weichenspiel, für die Schnellen): 9 Situationen, viele davon Varianten des Leitfalls. Der Zug fährt durch die drei Weichen des Prüfschemas (unaufschiebbar – nicht rechtzeitig einholbar – mutmaßlicher Wille); die SuS wählen, wo er hält oder ob er ans Ziel kommt. 3 Herzen. | `…/w5weiche.html` |
+
+Beide zeigen oben eine Serie („🔥 3 Tresore in Folge“), wenn mehrere Karten nacheinander beim ersten Versuch richtig sind.
+Lehrerseite (beide Spiele auf einer Seite): **3BFP2/2:** https://klawittersven-arch.github.io/3BFP2_KB2_Notfall/lehrer-3bfp2-2-kb2w5.html
+(nur das Tresor-Spiel: `…?nur=w5tresor`) · 3BFP2/1: `lehrer-3bfp2-1-kb2w5.html`.
+
+Technik: In `inhalte.js` schaltet `darstellung: 'tresor'` (nur mit `mehrfach: true`) bzw. `darstellung: 'weiche'` (Einzelwahl, mit `weiche: { weichen, ziel, texte }`)
+die Spiel-Darstellung in `app.js` ein; `serie: true` zeigt die Serie. Test: `node tests/w5.test.js`.
+
 ## Dialog-Spiel „Das SAFER-Gespräch“ (raum `ab4`)
 
 Zum AB „Krisenintervention nach dem SAFER-Modell“ (Teil 2, Kasten „Für die Schnellen“): `…/safer.html`, QR-Code `qr/qr_safer.png`.

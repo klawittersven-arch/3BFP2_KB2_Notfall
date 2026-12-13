@@ -4,6 +4,7 @@
    Woche 4: AB „Informationen geben in Krisen“ (raum 'ab3')
    TB 2 neu ab KW 49, Woche 1: „Psychosoziale Unterstützung im Notfall“ und „Gesprächshemmer im Notfall vermeiden“ (raum 'kb2w1')
    Telefonat mit Frau Keller, Rollenspiel mit Feedback: „Welche Regel ist verletzt?“ (raum 'kb2w7')
+   Woche 5 Notfalleinwilligung: „Der Tresor mit drei Schlössern“ und „Was wäre, wenn …?“ (raum 'kb2w5')
    ==========================================================================
 
    In dieser Datei stehen ALLE Texte der Übungen.
@@ -1115,5 +1116,154 @@ var INHALTE = {
     ],
     merksatz: '**Psychosoziale Unterstützung:** vorstellen, nicht allein lassen, Zuspruch, abschirmen, zuhören, Hilfe anbieten. **Gesprächshemmer** vermeiden (Herunterspielen, Bewerten). **Schweigepflicht** auch gegenüber Nachbarn und Mitbewohnern. **SPIKES:** Setting – Perception – Invitation – Knowledge – Emotions – Strategy/Summary. **Nach dem Notfall:** Nachbesprechung, kollegiale Beratung, Supervision.',
     danach: 'Prüfen Sie jetzt noch einmal Ihre Antworten auf dem Arbeitsblatt!'
+  },
+
+  /* ========================================================================
+     Woche 5 (SW 10) – Notfalleinwilligung (raum 'kb2w5', nur 3BFP2/2 im Einsatz)
+     AB „Darf ich das überhaupt? – Die wirksame Einwilligung“ → Spiel „Der Tresor mit drei Schlössern“ (für alle, nur tippen)
+     AB „Notfall: Wenn niemand gefragt werden kann“ → Spiel „Was wäre, wenn …?“ (Weichenspiel, für die Schnellen)
+     darstellung: 'tresor' / 'weiche' = Spiel-Darstellung in app.js; serie: true = „🔥 3 in Folge“ oben im Fortschritt
+     ======================================================================== */
+
+  w5tresor: {
+    ab: 'Darf ich das überhaupt? – Die wirksame Einwilligung',
+    raum: 'kb2w5',
+    titel: 'Spiel: Der Tresor mit drei Schlössern',
+    anweisung: 'Jede Entscheidung ist ein Tresor mit drei Schlössern: **einwilligungsfähig**, **aufgeklärt**, **freiwillig**. Nur wenn alle drei erfüllt sind, geht die Tür auf: Dann ist die Entscheidung **wirksam** – auch ein „Nein“. Wählen Sie, welche Schlösser **fehlen**. Fehlt keins, wählen Sie **„Tür auf“**. Tippen Sie dann auf **Tresor prüfen**.',
+    darstellung: 'tresor',
+    zufaellig: true,
+    mehrfach: true,
+    serie: true,
+    serieText: '🔥 {x} Tresore in Folge',
+    knoepfe: [
+      { kuerzel: 'F', text: 'Einwilligungsfähigkeit fehlt' },
+      { kuerzel: 'A', text: 'Aufklärung fehlt' },
+      { kuerzel: 'W', text: 'Freiwilligkeit fehlt' }
+    ],
+    keine: { kuerzel: 'O', text: 'Alles erfüllt – Tür auf: Die Entscheidung ist wirksam' },
+    pruefen: 'Tresor prüfen',
+    zwischenstand: { da: '{x} richtig erkannt', fehlt: '{x} fehlt noch', zuviel: '{x} zu viel' },
+    tresor: {
+      offen: '🔓 **Tresor offen!** Die Entscheidung ist wirksam.',
+      zu: '🔒 **Richtig erkannt!** Der Tresor bleibt zu – die Entscheidung ist nicht wirksam.',
+      alarm: '🚨 **Alarm!**'
+    },
+    beamerFrage: 'Welches Schloss fehlt? Woran erkennen Sie das im Text?',
+    hilfe: {
+      titel: 'Hilfe: die drei Schlösser',
+      punkte: [
+        '**einwilligungsfähig:** Die Person versteht, worum es geht und was die Folgen sind. Sie kann selbst entscheiden.',
+        '**aufgeklärt:** Vorher wurde verständlich erklärt: Was wird gemacht? Warum? Welche Risiken und welche anderen Möglichkeiten gibt es?',
+        '**freiwillig:** ohne Druck, ohne Drohung, ohne Täuschung. Die Person kann jederzeit „Nein“ sagen – auch wenn sie vorher „Ja“ gesagt hat.'
+      ]
+    },
+    mindestens: 5,
+    karten: [
+      { nummer: 1, text: 'Herr Krämer, 84 Jahre, hat eine fortgeschrittene Demenz. Die Pflegekraft erklärt ihm ruhig, warum Blut abgenommen werden soll. Er nickt, schaut dabei aber aus dem Fenster und fragt nach seiner Mutter.', richtig: 'F',
+        erklaerung: ['**Einwilligungsfähigkeit fehlt:** Herr Krämer versteht nicht, worum es geht. Das Nicken ist keine wirksame Einwilligung.',
+          '**Was jetzt?** Die rechtliche Betreuerin oder den Bevollmächtigten fragen. Eine Maßnahme, die nicht eilt, wartet so lange.'],
+        tipp: 'Versteht Herr Krämer, worum es geht? Achten Sie darauf, wonach er fragt.' },
+      { nummer: 2, text: 'Frau Lenz soll morgen operiert werden. Die Pflegekraft legt ihr den Aufklärungsbogen hin: „Unterschreiben Sie schon mal. Die Ärztin erklärt Ihnen das morgen früh.“ Frau Lenz unterschreibt.', richtig: 'A',
+        erklaerung: ['**Aufklärung fehlt:** Die Aufklärung muss **vorher** kommen. Eine Unterschrift ohne Aufklärung ist keine wirksame Einwilligung.',
+          '**Was jetzt?** Erst das Aufklärungsgespräch mit der Ärztin, dann die Unterschrift.'],
+        tipp: 'Wann muss Frau Lenz erfahren, was bei der Operation passiert – vor oder nach der Unterschrift?' },
+      { nummer: 3, text: 'Herr Ott weiß, wofür das Abführmittel ist. Er möchte es heute nicht nehmen. Eine Kollegin sagt: „Wenn Sie es nicht nehmen, rufen wir Ihre Tochter heute nicht an.“ Herr Ott nimmt es.', richtig: 'W',
+        erklaerung: ['**Freiwilligkeit fehlt:** Herr Ott stimmt nur unter Druck zu (Drohung).',
+          '**Was jetzt?** Seine Ablehnung respektieren, nach den Gründen fragen, die Ärztin oder den Arzt informieren, dokumentieren. Das Verhalten der Kollegin ansprechen.'],
+        tipp: 'Warum nimmt Herr Ott das Mittel am Ende doch?' },
+      { nummer: 4, text: 'Frau Haas hat nach der Aufklärung einem Blasenkatheter zugestimmt. Als Sie das Set öffnen, sagt sie: „Nein, ich will das jetzt doch nicht.“', richtig: 'O',
+        erklaerung: ['**Tür auf – ihr Nein ist wirksam:** Frau Haas ist einwilligungsfähig, aufgeklärt und entscheidet frei. Eine Einwilligung kann man **jederzeit** zurücknehmen (widerrufen) – ohne Grund und ohne Unterschrift.',
+          '**Was jetzt?** Sofort stoppen, nach den Gründen fragen, die Ärztin oder den Arzt informieren, dokumentieren.'],
+        tipp: 'Darf man ein „Ja“ zurücknehmen? Prüfen Sie jedes Schloss einzeln.' },
+      { nummer: 5, text: 'Herr Demir, 70 Jahre, ist voll orientiert. Am Tag nach seiner Bauch-OP erklärt ihm die Pflegekraft genau, warum Aufstehen vor einer Thrombose schützt. Er sagt: „Ich stehe heute nicht auf. Das ist meine Entscheidung.“', richtig: 'O',
+        erklaerung: ['**Tür auf – seine Ablehnung ist wirksam:** Alle drei Schlösser sind erfüllt. Selbstbestimmung gilt auch, wenn Pflegende die Entscheidung unvernünftig finden.',
+          '**Was jetzt?** Die Entscheidung respektieren, andere Möglichkeiten anbieten (z. B. Bewegungsübungen im Bett), die Ärztin oder den Arzt informieren, dokumentieren.'],
+        tipp: 'Fehlt hier wirklich ein Schloss – oder gefällt Ihnen nur die Entscheidung nicht?' },
+      { nummer: 6, text: 'Frau Petrova versteht nur wenig Deutsch. Die Ärztin erklärt die Magenspiegelung schnell auf Deutsch, ohne Dolmetscherin. Frau Petrova nickt und unterschreibt.', richtig: 'A',
+        erklaerung: ['**Aufklärung fehlt:** Die Aufklärung muss **verständlich** sein. Frau Petrova konnte die Erklärung nicht verstehen.',
+          '**Was jetzt?** Noch einmal aufklären lassen – mit einer Dolmetscherin oder einem Dolmetscher, in einfacher Sprache.'],
+        tipp: 'Konnte Frau Petrova verstehen, was die Ärztin erklärt hat?' },
+      { nummer: 7, text: 'Frau Weber ist nach der Narkose noch sehr schläfrig und verwirrt. Die Pflegekraft sagt schnell: „Wir legen jetzt einen Katheter, okay?“ Frau Weber murmelt: „Mhm.“', richtig: 'FA',
+        erklaerung: ['**Zwei Schlösser fehlen:** Frau Weber ist im Moment nicht einwilligungsfähig (schläfrig, verwirrt). Und sie wurde nicht aufgeklärt – „okay?“ ist keine Erklärung.',
+          '**Was jetzt?** Wenn es nicht eilt: warten, bis sie wach und klar ist. Dann aufklären und fragen.'],
+        tipp: 'Hier stimmt mehr als ein Schloss nicht. Wie wach ist Frau Weber? Und was wurde ihr erklärt?' },
+      { nummer: 8, text: 'Herr Yilmaz, 58 Jahre, soll ab heute Insulin spritzen. Die Pflegefachkraft erklärt in Ruhe, warum, wie es geht und was passieren kann. Er stellt Fragen und sagt dann: „Gut, das machen wir.“', richtig: 'O',
+        erklaerung: ['**Tür auf – wirksame Einwilligung:** einwilligungsfähig, verständlich aufgeklärt, freiwillig. So soll es sein.',
+          '**Gut zu wissen:** Auch Herr Yilmaz kann sein „Ja“ jederzeit zurücknehmen.'],
+        tipp: 'Prüfen Sie jedes Schloss einzeln. Fehlt wirklich etwas?' }
+    ],
+    merksatz: 'Eine Einwilligung ist nur **wirksam**, wenn die Person **einwilligungsfähig** ist, vorher **verständlich aufgeklärt** wurde und **freiwillig** zustimmt. Sie kann **jederzeit widerrufen** werden. Auch eine wirksame **Ablehnung** wird respektiert, an die Ärztin oder den Arzt weitergegeben und dokumentiert.',
+    danach: 'Ergänzen Sie jetzt den **Merksatz** auf Ihrem Arbeitsblatt (Aufgabe 2).'
+  },
+
+  w5weiche: {
+    ab: 'Wenn niemand gefragt werden kann',
+    raum: 'kb2w5',
+    titel: 'Spiel: Was wäre, wenn …?',
+    anweisung: 'Der Zug fährt durch die drei Weichen des Prüfschemas. Nur wenn alle drei grün sind, kommt er ans Ziel: Dann darf das Team **ohne Einwilligung** handeln (mutmaßliche Einwilligung). Lesen Sie jede Situation: **An welcher Weiche hält der Zug?**',
+    darstellung: 'weiche',
+    zufaellig: true,
+    serie: true,
+    serieText: '🔥 {x} Fahrten in Folge',
+    knoepfe: [
+      { kuerzel: 'UNAUF', text: 'Weiche 1: Es eilt nicht.' },
+      { kuerzel: 'EINHOL', text: 'Weiche 2: Man kann rechtzeitig fragen.' },
+      { kuerzel: 'WILLE', text: 'Weiche 3: Ein Wille dagegen ist bekannt.' },
+      { kuerzel: 'JA', text: '🏁 Ziel: Handeln ist erlaubt.' }
+    ],
+    weiche: {
+      weichen: [
+        { kuerzel: 'UNAUF', text: 'unaufschiebbar?' },
+        { kuerzel: 'EINHOL', text: 'nicht rechtzeitig einholbar?' },
+        { kuerzel: 'WILLE', text: 'mutmaßlicher Wille?' }
+      ],
+      ziel: { kuerzel: 'JA', text: 'zulässig' },
+      texte: {
+        halt: '🛑 **Richtig!** Der Zug hält an Weiche {x}.',
+        ziel: '🏁 **Freie Fahrt!** Alle drei Weichen sind grün.'
+      }
+    },
+    hilfe: {
+      titel: 'Hilfe: das Prüfschema',
+      punkte: [
+        '**Weiche 1 – unaufschiebbar:** Ohne sofortiges Handeln drohen Tod oder schwere Schäden.',
+        '**Weiche 2 – nicht rechtzeitig einholbar:** Die Person kann nicht einwilligen, und eine berechtigte Vertretung (Betreuerin, Bevollmächtigter) ist nicht rechtzeitig erreichbar.',
+        '**Weiche 3 – mutmaßlicher Wille:** Die Maßnahme passt zu dem, was die Person vermutlich wollen würde. Es ist **kein Wille dagegen bekannt** (z. B. keine passende Patientenverfügung).',
+        'Der Zug hält an der **ersten** Weiche, die nicht grün ist.'
+      ]
+    },
+    mindestens: 7,
+    herzen: 3,   // 9 Karten mit je 4 Knöpfen: 2 Fehler sind frei (= Grenze „mindestens: 7“), der 3. startet die Übung neu (nach 15 s Pause)
+    karten: [
+      { nummer: 1, text: 'Was wäre, wenn … alles so war wie im Leitfall? Frau Maler hat beim Mittagessen einen Herz-Kreislauf-Stillstand. Die Angehörigen sind nicht da. Das Team weiß nichts von einer Patientenverfügung.', richtig: 'JA',
+        erklaerung: 'Alle drei Weichen sind grün: Ohne Reanimation stirbt Frau Maler in wenigen Minuten (1). Sie ist bewusstlos, die Angehörigen sind nicht rechtzeitig erreichbar (2). Dem Team ist kein Wille dagegen bekannt (3). Die Reanimation war **zulässig**.',
+        tipp: 'Prüfen Sie Weiche für Weiche. Was wusste das Team in diesem Moment?' },
+      { nummer: 2, text: 'Was wäre, wenn … die Patientenverfügung von Frau Maler in den Überleitungsunterlagen gelegen hätte? Das Team hat sie gelesen. Darin steht: „Keine Wiederbelebung bei Herz-Kreislauf-Stillstand.“ Beim Mittagessen hat sie einen Herz-Kreislauf-Stillstand.', richtig: 'WILLE',
+        erklaerung: 'Weiche 1 und 2 sind grün, aber **Weiche 3 ist rot**: Ein Wille dagegen ist bekannt. Dann darf die Reanimation **nicht** mit der mutmaßlichen Einwilligung begründet werden. Ob die Verfügung genau für diese Situation gilt, klärt die Ärztin oder der Arzt (Thema in KB IV).',
+        tipp: 'Was weiß das Team jetzt über den Willen von Frau Maler?' },
+      { nummer: 3, text: 'Was wäre, wenn … die Tochter von Frau Maler vorher am Telefon gesagt hätte: „Es gibt irgendwo eine Patientenverfügung“ – aber niemand weiß, wo sie ist und was darin steht? Frau Maler hat gerade einen Herz-Kreislauf-Stillstand.', richtig: 'JA',
+        erklaerung: '**Freie Fahrt:** Der Inhalt ist nicht bekannt – also ist **kein Wille dagegen bekannt**. Im Zweifel wird das Leben gerettet. Danach klären die Ärztin oder der Arzt und die Angehörigen die Patientenverfügung.',
+        tipp: 'Wissen die Pflegenden, was in der Verfügung steht?' },
+      { nummer: 4, text: 'Was wäre, wenn … Frau Maler wach und klar gewesen wäre? Sie hat starke Atemnot. Der Notarzt möchte sie ins Krankenhaus bringen. Frau Maler sagt: „Nein, ich will nicht ins Krankenhaus.“', richtig: 'EINHOL',
+        erklaerung: '**Weiche 2 ist rot:** Frau Maler kann selbst entscheiden. Dann gilt **ihr** Wille. Eine mutmaßliche Einwilligung gibt es nur, wenn die Person nicht gefragt werden kann. Der Notarzt klärt sie über die Gefahr auf, ihre Entscheidung wird dokumentiert.',
+        tipp: 'Kann man Frau Maler selbst fragen?' },
+      { nummer: 5, text: 'Herr Kaya ist nach einem Sturz bewusstlos, atmet aber. Er muss sofort ins Krankenhaus. Sein Sohn ist sein Bevollmächtigter und sitzt gerade neben ihm am Bett.', richtig: 'EINHOL',
+        erklaerung: '**Weiche 2 ist rot:** Der bevollmächtigte Sohn ist da und kann sofort gefragt werden. Dann entscheidet er für seinen Vater.',
+        tipp: 'Wer darf für Herrn Kaya entscheiden – und ist diese Person da?' },
+      { nummer: 6, text: 'Frau Becker verschluckt sich beim Essen. Sie kann nicht mehr sprechen und nicht mehr husten, ihre Lippen werden blau. In ihrer Akte steht nichts über ihre Wünsche. Sie beginnen sofort mit Schlägen auf den Rücken.', richtig: 'JA',
+        erklaerung: '**Freie Fahrt:** Es droht Ersticken (1). Frau Becker kann nicht antworten, für eine Vertretung ist keine Zeit (2). Ein Wille dagegen ist nicht bekannt (3). Sie dürfen und müssen sofort helfen.',
+        tipp: 'Wie viel Zeit bleibt? Und kann Frau Becker antworten?' },
+      { nummer: 7, text: 'Herr Wagner schläft nach seiner Narkose noch. Eine Pflegekraft möchte ihm jetzt die Fingernägel schneiden, weil sie zu lang sind.', richtig: 'UNAUF',
+        erklaerung: '**Weiche 1 ist rot:** Das eilt nicht. Man wartet, bis Herr Wagner wach ist, und fragt ihn.',
+        tipp: 'Passiert etwas Schlimmes, wenn man bis später wartet?' },
+      { nummer: 8, text: 'Frau Berg hat einen Herz-Kreislauf-Stillstand. In ihrem Zimmer liegt ihr Notfallbogen. Darin steht, unterschrieben von ihr und ihrem Hausarzt: „Keine Wiederbelebung.“ Das Team kennt den Bogen.', richtig: 'WILLE',
+        erklaerung: '**Weiche 3 ist rot:** Der Wille von Frau Berg ist bekannt und spricht gegen die Wiederbelebung. Die mutmaßliche Einwilligung trägt hier nicht. Der Notarzt wird informiert.',
+        tipp: 'Was wissen die Pflegenden über den Willen von Frau Berg?' },
+      { nummer: 9, text: 'Frau Kraus hat eine Demenz und versteht nicht, worum es geht. Die Zahnärztin möchte ihr bei ihrem Besuch im Heim einen lockeren Zahn ziehen. Die Betreuerin von Frau Kraus ist heute nicht erreichbar, morgen aber schon.', richtig: 'UNAUF',
+        erklaerung: '**Weiche 1 ist rot:** Der Zahn kann bis morgen warten. Dann fragt man die Betreuerin.',
+        tipp: 'Muss der Zahn heute gezogen werden?' }
+    ],
+    merksatz: 'Ohne Einwilligung darf nur gehandelt werden, wenn **alle drei** Weichen grün sind: **(1) unaufschiebbar** – **(2) die Einwilligung ist nicht rechtzeitig einholbar** (die Person kann nicht entscheiden, keine Vertretung erreichbar) – **(3) die Maßnahme entspricht dem mutmaßlichen Willen**, und kein Wille dagegen ist bekannt. Entscheidend ist, was das Team **in der Situation wissen konnte**. Alles wird dokumentiert.',
+    danach: 'Super! Prüfen Sie jetzt noch einmal Ihre Antworten auf dem Arbeitsblatt.'
   }
 };

@@ -80,6 +80,12 @@
   // Eine Antwort ist dann eine Buchstabenfolge in der Reihenfolge der Knöpfe, z. B. 'BW' (Kürzel haben genau 1 Buchstaben);
   // U.keine = der Knopf „nichts davon“ (z. B. 'O'), er lässt sich nicht mit den anderen kombinieren.
   var MEHRFACH = !!U.mehrfach;
+  // Spiel-Darstellungen (optional): 'tresor' (nur mit mehrfach: Schlösser „fehlt“ wählen, Tür auf = alles erfüllt)
+  // und 'weiche' (Einzelwahl: an welcher Weiche des Prüfschemas hält der Zug?). Texte: U.tresor bzw. U.weiche in inhalte.js
+  var TRESOR = MEHRFACH && U.darstellung === 'tresor';
+  var WEICHE = !MEHRFACH && U.darstellung === 'weiche' && U.weiche;
+  if (TRESOR) document.body.classList.add('spiel-tresor');
+  if (WEICHE) document.body.classList.add('spiel-weiche');
   function folgeVon(wahl) {
     if (wahl.indexOf(U.keine.kuerzel) >= 0) return U.keine.kuerzel;
     return U.knoepfe.map(function (b) { return b.kuerzel; }).filter(function (x) { return wahl.indexOf(x) >= 0; }).join('');
@@ -104,6 +110,9 @@
   var HERZ_SPEICHER = SPEICHER + '-herzen';
   var herzen = HERZEN;
   if (HERZEN) { var hz = lade(HERZ_SPEICHER); if (typeof hz === 'number' && hz > 0 && hz <= HERZEN) herzen = hz; }
+  // Serie (optional, „serie: true“): wie viele Karten nacheinander beim ersten Versuch richtig gelöst wurden
+  var SERIE_SPEICHER = SPEICHER + '-serie';
+  var serie = U.serie ? (Number(lade(SERIE_SPEICHER)) || 0) : 0;
   function gesperrt(z) { return !z.geloest && z.sperreBis && Date.now() < z.sperreBis; }
   function pauseRest() { // Millisekunden bis zum Ende der Pause, 0 = keine Pause
     var bis = Number(lade(PAUSE, lokal())) || 0, rest = bis - Date.now();
@@ -146,6 +155,20 @@
     if (wackeln) { herzLeiste.classList.remove('wackeln'); void herzLeiste.offsetWidth; herzLeiste.classList.add('wackeln'); }
   }
   zeichneHerzen(false);
+  var serieEl = null;
+  if (U.serie) {
+    serieEl = document.createElement('span');
+    serieEl.className = 'serie';
+    serieEl.setAttribute('aria-live', 'polite');
+    document.querySelector('.fortschritt').appendChild(serieEl);
+  }
+  function zeichneSerie(neu) {
+    if (!serieEl) return;
+    serieEl.textContent = serie >= 2 ? ersetze(U.serieText || '🔥 {x} in Folge', { x: serie }) : '';
+    serieEl.classList.toggle('serie-an', serie >= 2);
+    if (neu && serie >= 2) { serieEl.classList.remove('serie-puls'); void serieEl.offsetWidth; serieEl.classList.add('serie-puls'); }
+  }
+  zeichneSerie(false);
   var nameZeile = document.getElementById('name-zeile');
   var uebungTeil = document.getElementById('uebung-teil');
 
@@ -192,16 +215,35 @@
     });
   }
 
+  // Weichenspiel: Gleis mit den Weichen des Prüfschemas und dem Ziel
+  function gleisHtml() {
+    var W = U.weiche;
+    return '<div class="gleis" aria-hidden="true"><span class="zug">🚂</span><ol class="gleis-stationen">' +
+      W.weichen.map(function (w, n) {
+        return '<li class="station" data-kuerzel="' + esc(w.kuerzel) + '"><span class="station-punkt">' + (n + 1) + '</span>' +
+          '<span class="station-text">' + esc(w.text) + '</span></li>';
+      }).join('') +
+      '<li class="station station-ziel" data-kuerzel="' + esc(W.ziel.kuerzel) + '"><span class="station-punkt">🏁</span>' +
+      '<span class="station-text">' + esc(W.ziel.text) + '</span></li></ol></div>';
+  }
+  // kurzes Wackeln (Tresor-Alarm, Zug entgleist)
+  function wackle(el, klasse) {
+    el.classList.remove(klasse); void el.offsetWidth; el.classList.add(klasse);
+    setTimeout(function () { el.classList.remove(klasse); }, 700);
+  }
+
   U.karten.forEach(function (k, i) {
     var el = document.createElement('section');
-    el.className = 'karte';
+    el.className = 'karte' + (TRESOR ? ' karte-tresor' : '') + (WEICHE ? ' karte-weiche' : '');
     el.setAttribute('aria-labelledby', 'k' + i + '-text');
     var knoepfe = (MEHRFACH ? U.knoepfe.concat([U.keine]) : U.knoepfe).map(function (b) {
       return '<button type="button" class="antwort' + (MEHRFACH && b === U.keine ? ' antwort-keine' : '') + '" data-kuerzel="' + esc(b.kuerzel) + '"' + (MEHRFACH ? ' aria-pressed="false"' : '') + '>' +
         '<span class="symbol" aria-hidden="true"></span><span class="beschriftung">' + esc(b.text) + '</span></button>';
     }).join('');
     el.innerHTML =
+      (TRESOR ? '<p class="tresor-tuer" aria-hidden="true"><span class="tresor-symbol">🔐</span></p>' : '') +
       '<p class="karte-text" id="k' + i + '-text"><span class="nummer">' + esc(k.nummer) + '</span>' + fmt(k.text) + '</p>' +
+      (WEICHE ? gleisHtml() : '') +
       '<div class="knoepfe ' + (MEHRFACH ? 'knoepfe-mehrfach' : 'knoepfe-' + U.knoepfe.length + (zweiMalZwei ? ' knoepfe-2x2' : (lang ? ' knoepfe-lang' : ''))) + '" role="group" aria-label="Antwort zu Karte ' + esc(k.nummer) + '">' + knoepfe + '</div>' +
       (MEHRFACH ? '<button type="button" class="knopf pruefen">' + esc(U.pruefen) + '</button>' : '') +
       '<div class="rueckmeldung" role="status" aria-live="polite"></div>';
@@ -233,8 +275,12 @@
       z.geloest = true;
       z.gewaehlt = kuerzel;
       z.sperreBis = 0;
+      if (U.serie) { serie = z.falsch.length ? 0 : serie + 1; speichere(SERIE_SPEICHER, serie); zeichneSerie(true); }
     } else {
       z.falsch.push(kuerzel);
+      if (U.serie) { serie = 0; speichere(SERIE_SPEICHER, serie); zeichneSerie(false); }
+      if (TRESOR) wackle(kartenEl[i], 'tresor-alarm');
+      if (WEICHE) wackle(kartenEl[i], 'zug-entgleist');
       if (SPERRE_MS) z.sperreBis = Date.now() + SPERRE_MS;
       if (zuSchnell()) return;
       if (HERZEN) {
@@ -318,21 +364,29 @@
       btn.classList.toggle('ist-richtig', an && z.geloest);
       btn.setAttribute('aria-pressed', an ? 'true' : 'false');
       btn.disabled = zu;
-      btn.querySelector('.symbol').textContent = an ? '✓' : '';
+      var keineKnopf = btn.getAttribute('data-kuerzel') === U.keine.kuerzel;
+      btn.querySelector('.symbol').textContent = TRESOR ? (keineKnopf ? (an ? '✓' : '🚪') : (an ? '🔒' : '🔓')) : (an ? '✓' : '');
     });
+    if (TRESOR) {
+      var offen = z.geloest && k.richtig === U.keine.kuerzel;
+      el.classList.toggle('tresor-offen', offen);
+      el.classList.toggle('tresor-zu', z.geloest && !offen);
+      el.querySelector('.tresor-symbol').textContent = z.geloest ? (offen ? '🔓' : '🔒') : '🔐';
+    }
     pruefen.hidden = z.geloest;
     pruefen.disabled = zu || !jetzt || z.falsch.indexOf(jetzt) >= 0;   // dieselbe falsche Auswahl nicht noch einmal prüfen
     el.classList.toggle('karte-richtig', z.geloest);
     el.classList.toggle('karte-tipp', !z.geloest && z.falsch.length > 0);
     if (z.geloest) {
       rm.className = 'rueckmeldung richtig';
-      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + '</p>' +
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' +
+        (TRESOR ? fmt(k.richtig === U.keine.kuerzel ? U.tresor.offen : U.tresor.zu) : esc(A.richtigText)) + '</p>' +
         k.erklaerung.map(function (t) { return '<p>' + fmt(t) + '</p>'; }).join('');
     } else if (letzte) {
       var v = vergleiche(letzte, k.richtig), T = U.zwischenstand;
       var zeilen = [v.da ? ersetze(T.da, { x: v.da }) : '', v.fehlt ? ersetze(T.fehlt, { x: v.fehlt }) : '', v.zuviel ? ersetze(T.zuviel, { x: v.zuviel }) : ''].filter(Boolean);
       rm.className = 'rueckmeldung falsch';
-      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p>' +
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + (TRESOR ? fmt(U.tresor.alarm) + ' ' : '') + esc(A.falschText) + '</p>' +
         '<p class="zwischenstand">' + zeilen.map(esc).join(' · ') + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>' +
         (gesperrt(z) ? '<p class="sperre">' + esc(ersetze(A.sperreText, { x: Math.ceil((z.sperreBis - Date.now()) / 1000) })) + '</p>' : '');
     } else {
@@ -360,9 +414,10 @@
     });
     el.classList.toggle('karte-richtig', z.geloest);
     el.classList.toggle('karte-tipp', !z.geloest && z.falsch.length > 0);
+    if (WEICHE) zeichneGleis(el, z);
     if (z.geloest) {
       rm.className = 'rueckmeldung richtig';
-      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + esc(A.richtigText) + '</p><p>' + fmt(erklaerungFuer(k, z.gewaehlt)) + '</p>';
+      rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✓</span> ' + (WEICHE ? weicheKopf(z.gewaehlt) : esc(A.richtigText)) + '</p><p>' + fmt(erklaerungFuer(k, z.gewaehlt)) + '</p>';
     } else if (z.falsch.length) {
       rm.className = 'rueckmeldung falsch';
       rm.innerHTML = '<p class="rm-kopf"><span aria-hidden="true">✗</span> ' + esc(A.falschText) + '</p><p><strong>' + esc(A.tippVorwort) + '</strong> ' + fmt(k.tipp) + '</p>' +
@@ -371,6 +426,28 @@
       rm.className = 'rueckmeldung';
       rm.innerHTML = '';
     }
+  }
+
+  // Weichenspiel: nach dem Lösen fährt der Zug bis zur richtigen Weiche (oder bis zum Ziel)
+  function haltIndex(kuerzel) {
+    var W = U.weiche, n = W.weichen.map(function (w) { return w.kuerzel; }).indexOf(kuerzel);
+    return n >= 0 ? n : W.weichen.length;          // Ziel = hinter der letzten Weiche
+  }
+  function zeichneGleis(el, z) {
+    var W = U.weiche, halt = z.geloest ? haltIndex(z.gewaehlt) : -1;
+    var gleis = el.querySelector('.gleis');
+    gleis.style.setProperty('--halt', String(z.geloest ? halt : -1));
+    gleis.classList.toggle('gleis-fertig', z.geloest);
+    Array.prototype.forEach.call(el.querySelectorAll('.station'), function (st, n) {
+      st.classList.toggle('station-ok', z.geloest && n < halt);
+      st.classList.toggle('station-stopp', z.geloest && n === halt && n < W.weichen.length);
+      st.classList.toggle('station-erreicht', z.geloest && n === halt && n === W.weichen.length);
+      st.classList.toggle('station-aus', z.geloest && n > halt);
+    });
+  }
+  function weicheKopf(kuerzel) {
+    var W = U.weiche, n = haltIndex(kuerzel);
+    return fmt(n >= W.weichen.length ? W.texte.ziel : ersetze(W.texte.halt, { x: n + 1 }));
   }
 
   function anzahlGeloest() { return zustand.filter(function (z) { return z.geloest; }).length; }
@@ -431,6 +508,7 @@
     if (!pauseRest()) document.getElementById('zu-schnell').hidden = true;
     zustand = leererZustand();
     speichere(SPEICHER, zustand);
+    if (U.serie) { serie = 0; speichere(SERIE_SPEICHER, serie); zeichneSerie(false); }
     herzen = HERZEN;
     if (HERZEN) speichere(HERZ_SPEICHER, herzen);
     zeichneHerzen(false);
