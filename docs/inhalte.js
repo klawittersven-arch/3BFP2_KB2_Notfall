@@ -1197,7 +1197,7 @@ var INHALTE = {
   },
 
   w5weiche: {
-    ab: 'Notfall: Wenn niemand gefragt werden kann',
+    ab: 'Wenn niemand gefragt werden kann',
     raum: 'kb2w5',
     titel: 'Spiel: Was wäre, wenn …?',
     anweisung: 'Der Zug fährt durch die drei Weichen des Prüfschemas. Nur wenn alle drei grün sind, kommt er ans Ziel: Dann darf das Team **ohne Einwilligung** handeln (mutmaßliche Einwilligung). Lesen Sie jede Situation: **An welcher Weiche hält der Zug?**',
