@@ -219,3 +219,65 @@ a { color: var(--petrol); }
 .wahl-zu { border-style: dashed; background: #F4F6F7; color: #4A5A5E; }
 .wahl-zu strong { color: #4A5A5E; }
 .wahl-haken { color: var(--gruen); }
+
+/* ---------- Serie (optional „serie: true“) ---------- */
+.serie { flex: none; font-size: 16px; font-weight: 700; color: var(--bernstein); min-width: 0; }
+.serie:empty { display: none; }
+.serie.serie-puls { animation: serie-puls .5s ease; }
+@keyframes serie-puls { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* ---------- Spiel „Tresor“ (darstellung: 'tresor') ---------- */
+.karte-tresor {
+  position: relative;
+  background: linear-gradient(180deg, #F1F4F5 0%, #DDE4E6 100%);
+  border: 3px solid #5B6B70;
+  box-shadow: inset 0 0 0 4px #EEF2F3, 0 2px 0 #9AA8AC;
+}
+.tresor-tuer { float: right; margin: -4px -2px 4px 10px; font-size: 34px; line-height: 1; }
+.karte-tresor .knoepfe-mehrfach { grid-template-columns: 1fr; }
+.karte-tresor .knoepfe-mehrfach .symbol { border: 0; width: 26px; font-size: 20px; }
+.karte-tresor .antwort.ist-gewaehlt { background: #8E2A20; color: #fff; }
+.karte-tresor .antwort.ist-gewaehlt:hover:not(:disabled) { background: #6F1F18; }
+.karte-tresor .antwort-keine.ist-gewaehlt { background: var(--gruen); }
+.karte-tresor.tresor-offen { background: linear-gradient(180deg, #EAF7EE 0%, #CFEBD8 100%); border-color: var(--gruen); }
+.karte-tresor.tresor-zu { border-color: #8E2A20; }
+.karte-tresor.tresor-offen .tresor-symbol, .karte-tresor.tresor-zu .tresor-symbol { display: inline-block; animation: tresor-drehen .6s ease; }
+@keyframes tresor-drehen { 0% { transform: rotate(0); } 60% { transform: rotate(-25deg) scale(1.2); } 100% { transform: rotate(0); } }
+.karte-tresor.tresor-alarm { animation: tresor-alarm .6s ease; }
+@keyframes tresor-alarm {
+  0%, 100% { transform: translateX(0); box-shadow: inset 0 0 0 4px #EEF2F3; }
+  20% { transform: translateX(-7px); box-shadow: inset 0 0 0 4px #F3B2AA; }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-4px); box-shadow: inset 0 0 0 4px #F3B2AA; }
+  80% { transform: translateX(3px); }
+}
+
+/* ---------- Spiel „Weiche“ (darstellung: 'weiche') ---------- */
+.gleis { position: relative; margin: 6px 0 12px; padding: 30px 4px 2px; }
+.gleis::before { /* Schiene */
+  content: ''; position: absolute; left: 14px; right: 14px; top: 46px; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #7B8A8E 0 8px, #B9C4C7 8px 12px);
+}
+.gleis-stationen { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.station { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.2; color: #3B4B4F; }
+.station-punkt {
+  display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-bottom: 4px;
+  border-radius: 50%; background: #fff; border: 3px solid #7B8A8E; font-weight: 700; font-size: 15px; position: relative; z-index: 1;
+}
+.station-ok .station-punkt { background: var(--gruen); border-color: var(--gruen); color: #fff; }
+.station-ok .station-punkt::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--gruen); border-radius: 50%; }
+.station-stopp .station-punkt { background: #B3261E; border-color: #B3261E; color: #fff; }
+.station-stopp .station-text { color: #B3261E; font-weight: 700; }
+.station-erreicht .station-punkt { background: var(--gruen-hell); border-color: var(--gruen); }
+.station-erreicht .station-text { color: var(--gruen); font-weight: 700; }
+.station-aus { opacity: .4; }
+.gleis { --halt: -1; }
+/* Zug: vor dem Lösen am Start (links), danach über der Weiche, an der er hält (bzw. am Ziel) */
+.zug { position: absolute; top: 0; left: 0; font-size: 26px; line-height: 1; z-index: 2; transition: left 1.2s ease-in-out; }
+.gleis.gleis-fertig .zug { left: calc(12.5% - 13px + (var(--halt) * 25%)); }
+.karte-weiche.zug-entgleist .zug { animation: zug-entgleist .6s ease; }
+@keyframes zug-entgleist { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-18deg) translateY(-4px); } 50% { transform: rotate(14deg); } 75% { transform: rotate(-8deg); } }
+.karte-weiche .knoepfe .antwort { font-size: 16px; line-height: 1.25; }
+@media (prefers-reduced-motion: reduce) {
+  .gleis .zug, .serie.serie-puls, .karte-tresor.tresor-alarm, .karte-weiche.zug-entgleist .zug, .karte-tresor .tresor-symbol { transition: none; animation: none; }
+}
