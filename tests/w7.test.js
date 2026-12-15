@@ -227,8 +227,8 @@ const BILDER = process.env.BILDER; // optional: Ordner für Screenshots
     const titel = await l.$$eval('.l-karte h2', x => x.map(e => e.textContent));
     pruefe(titel.length === 2 && titel[1] === 'Das leere Bett', 'Beamer: beide Aufgaben auf einer Seite');
     const listen = await l.$$eval('.l-karte', x => x.map(k => [...k.querySelectorAll('.l-pille')].map(e => e.textContent)));
-    pruefe(listen[0].some(t => t.includes('Anna') && t.includes('🏆')) && listen[0].some(t => t.includes('Murat') && t.includes('🥇')), 'Beamer: Medaillen der Regel-Übung');
-    pruefe(listen[1].some(t => t.includes('Lena') && t.includes('🏆')) && listen[1].some(t => t.includes('Anna') && t.includes('Stufe 3/6')), 'Beamer: eigene Medaillen im Spiel, Anna Stufe 3/6');
+    pruefe(listen[0].some(t => t.includes('Anna') && t.includes('🥇')) && listen[0].some(t => t.includes('Murat') && t.includes('🥈')), 'Beamer: Medaillen der Regel-Übung');
+    pruefe(listen[1].some(t => t.includes('Lena') && t.includes('🥇')) && listen[1].some(t => t.includes('Anna') && t.includes('Stufe 3/6')), 'Beamer: eigene Medaillen im Spiel, Anna Stufe 3/6');
     pruefe((await l.textContent('.l-fuss')).includes('Das leere Bett'), 'Beamer: Legende für das Spiel');
     await bild(l, 'lehrer_w7', true);
     await l.click('.l-oft-knopf[data-uebung="w7feedback"]'); const bt = await l.$$eval('.l-b-antwort', x => x.map(e => e.textContent));

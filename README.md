@@ -117,7 +117,7 @@ Die Technik bleibt im Repository und wird im Test weiter geprüft. So funktionie
   im Hintergrund ein Krankenhaus. Das Spiel spielt nachts (Nachtdienst, Mond und Sterne); bei Tag:
   in `inhalte.js` `tageszeit: 'tag'`. Ein Lauf dauert selten länger als 2 Minuten, kein Ton.
 - Name und Klasse kommen aus der Übung – keine zweite Eingabe. Nach jedem Lauf geht die **Bestleistung** an den Worker.
-- Die **Lehrerseite** dieses Arbeitsblatts zeigt sie neben dem Namen: **🎮 340** · die höchste der Klasse mit **🏆**.
+- Die **Lehrerseite** dieses Arbeitsblatts zeigt sie neben dem Namen: **🎮 340** · die höchste der Klasse mit **⭐**.
 - Freigeschaltet für 12 Stunden auf diesem Handy; „Noch einmal üben“ nimmt die Freischaltung nicht zurück.
   Ohne gelöste Übung zeigt `spiel.html` nur „Lösen Sie zuerst die Übung …“.
 - Nach „Game over“ erscheint zufällig ein Satz „Schon gewusst?“ – eine der sechs Regeln (Texte in `inhalte.js`, `spiel`).

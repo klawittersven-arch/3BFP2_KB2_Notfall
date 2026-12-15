@@ -18,7 +18,7 @@
     if (kopf) kopf.textContent = kopf.textContent.split(' – ')[0] + ' – ' + NUR.map(function (k) { return INHALTE[k].titel; }).join(' · ');
     document.title = (kopf ? kopf.textContent : document.title) + ' · Fortschritt';
   }
-  var MEDAILLE = ['🏆', '🥇', '🥈', '🥉', '👍']; // Platz 1 Pokal, Platz 2–4 Medaillen, Platz 5 Daumen hoch
+  var MEDAILLE = ['🥇', '🥈', '🥉', '👍']; // Platz 1–3 Gold/Silber/Bronze, Platz 4 Daumen hoch, danach keins
 
   // „Keine Medaille“: Name antippen → ⛔ (z. B. QR-Code zu früh gescannt). Gilt je Übung, bleibt auch, wenn die Person
   // am Handy neu lädt oder neu angelegt wird (gemerkt nach Name, nur in diesem Browser, höchstens 12 Stunden).
@@ -131,9 +131,9 @@
           (z.g >= 0 ? 'dabei – gelöst: ' + z.g + ' von ' + n : 'noch nicht begonnen'))) +
           (neu ? ' · ' + neu + (DIALOG ? '× Gespräch abgebrochen (keine Herzen mehr)' : (U.herzen ? '× neu gestartet (keine Herzen mehr oder zu schnell geklickt)' : '× wegen zu schneller Fehler neu gestartet')) : '') +
           (punkte ? ' · Bestleistung im Spiel: ' + punkte + (punkte === spitze ? ' (höchste der Klasse)' : '') : '');
-        // Bestleistung im Belohnungsspiel (🏆 = höchste der Klasse)
+        // Bestleistung im Belohnungsspiel (⭐ = höchste der Klasse; kein Pokal, damit es nicht wie Platz 1 aussieht)
         var spielHtml = punkte ? '<span class="l-spiel' + (punkte === spitze ? ' l-spitze' : '') + '">' +
-          (punkte === spitze ? '🏆 ' : '🎮 ') + punkte.toLocaleString('de-DE') + '</span>' : '';
+          (punkte === spitze ? '⭐ ' : '🎮 ') + punkte.toLocaleString('de-DE') + '</span>' : '';
         return '<li class="' + art + (neu ? ' l-neu' : '') + '" style="--anteil:' + anteil + '%"' + (titel ? ' title="' + esc(titel) + '"' : '') + '>' +
           (z.medaille ? '<span class="l-medaille" aria-label="Platz ' + (z.platz + 1) + '">' + z.medaille + '</span>' : '') +
           (z.gesperrt ? '<span class="l-medaille" aria-label="keine Medaille">⛔</span>' : '') +
@@ -295,15 +295,15 @@
     fuss.innerHTML = '<button type="button" class="l-knopf l-zweit" id="l-leeren">Liste leeren (neue Stunde)</button>' +
       '<p class="l-hinweis">' + (NUR_DIALOG
         ? '✓ 🏁2 = fertig (gutes Ende erreicht), 2 von 3 Enden gefunden · Stufe 3/5 = dabei, bis zum dritten SAFER-Schritt gekommen · ' +
-          '↺ = Gespräch abgebrochen (keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). '
+          '↺ = Gespräch abgebrochen (keine Herzen mehr) · 🥇 🥈 🥉 👍 = Platz 1 bis 4 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). '
         : '✓ 9/12 = fertig, 9 von 12 Karten beim ersten Versuch richtig · ⚠ = fertig, aber zu wenige beim ' +
-          'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🏆 🥇 🥈 🥉 👍 = Platz 1 bis 5 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ') +
+          'ersten Versuch richtig (durchgeklickt?) · 6/12 = dabei · ↺ = neu gestartet (zu schnelle Fehler oder keine Herzen mehr) · 🥇 🥈 🥉 👍 = Platz 1 bis 4 (wer zuerst mit ✓ fertig war) · Name antippen = ⛔ keine Medaille (z. B. zu früh gescannt). ') +
       (MIT_DIALOG ? UEBUNGEN.filter(function (k) { return INHALTE[k].art === 'dialog'; }).map(function (k) {
         var D = INHALTE[k];
         return '<strong>Spiel „' + esc(D.titel) + '“:</strong> ✓ 🏁2 = gutes Ende erreicht, 2 von 3 Enden gefunden · Stufe 3/' + D.gesamt +
           ' = dabei, 3 von ' + D.gesamt + ' Schritten geschafft · ↺ = Gespräch abgebrochen (keine Herzen mehr) · eigene Medaillen für die ersten fünf mit gutem Ende. ';
       }).join('') : '') +
-      (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (🏆 = höchste der Klasse). ' : '') +
+      (MIT_SPIEL ? '🎮 = Bestleistung im Belohnungsspiel „Notfall-Run!“ (⭐ = höchste der Klasse). ' : '') +
       'Namen und Fortschritt werden nach spätestens 12 Stunden automatisch gelöscht.</p>';
     document.getElementById('l-leeren').addEventListener('click', function () {
       if (!window.confirm('Alle Namen und Fortschritte dieser Klasse für dieses Arbeitsblatt löschen?')) return;

@@ -520,7 +520,7 @@ const fortschrittsServer = require('./server-nachbau');
     pruefe(await p3.locator('#knopf-los').count() === 0, 'E: durchgeklickt → Spiel gesperrt');
     await c3.close();
 
-    // Lehrerseite: Bestleistung neben dem Namen, 🏆 bei der höchsten
+    // Lehrerseite: Bestleistung neben dem Namen, ⭐ bei der höchsten
     const ela = fs1.L.stand(fs1.raeume['k2-ab3'], Date.now()).eintraege.find(p => p.name === 'Ela E.');
     pruefe(ela && ela.spiel === punkte, 'E: Bestleistung beim Namen gespeichert');
     fs1.setze('k2-ab3', 'Tom T.', { ab3a: { geloest: 10, gesamt: 10, erster: 9, neu: 0, falsch: ['4-OK'], t: Date.now() } }, { spiel: { punkte: punkte + 500, t: Date.now() } });
@@ -533,10 +533,10 @@ const fortschrittsServer = require('./server-nachbau');
     const elaPille = p4.locator('.l-pille', { hasText: 'Ela E.' });
     const tomPille = p4.locator('.l-pille', { hasText: 'Tom T.' });
     pruefe((await elaPille.locator('.l-spiel').innerText()).includes('🎮 ' + punkte.toLocaleString('de-DE')), 'E: Lehrerseite zeigt 🎮 + Bestleistung bei Ela E.: ' + await elaPille.innerText());
-    pruefe((await tomPille.locator('.l-spiel').innerText()).includes('🏆'), 'E: höchste Bestleistung mit 🏆');
+    pruefe((await tomPille.locator('.l-spiel').innerText()).includes('⭐'), 'E: höchste Bestleistung mit ⭐');
     pruefe(await p4.locator('.l-pille', { hasText: 'Max M.' }).locator('.l-spiel').count() === 0, 'E: ohne Spiel keine Punktzahl');
     pruefe((await tomPille.getAttribute('title')).includes('höchste der Klasse'), 'E: Erklärung beim Darüberfahren');
-    pruefe((await p4.locator('#l-fuss').innerText()).includes('Belohnungsspiel'), 'E: Fußzeile erklärt 🎮 und 🏆');
+    pruefe((await p4.locator('#l-fuss').innerText()).includes('Belohnungsspiel'), 'E: Fußzeile erklärt 🎮 und ⭐');
     await p4.screenshot({ path: path.join(__dirname, 'lehrer-ab3-spiel.png') });
     await p4.goto(basis + 'lehrer-3bfp2-2-ab1.html');
     await p4.waitForSelector('.l-karte');

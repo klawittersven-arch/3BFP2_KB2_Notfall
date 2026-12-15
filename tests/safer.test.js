@@ -196,7 +196,7 @@ const fortschrittsServer = require('./server-nachbau');
   await l.waitForSelector('.l-pille');
   const pillen = await l.$$eval('.l-pille', x => x.map(e => e.textContent));
   pruefe(pillen.some(t => t.includes('Lena') && t.includes('✓ 🏁1')), 'Lehrerseite: Lena ✓ 🏁1');
-  pruefe(pillen.some(t => t.includes('Anna') && t.includes('🏆')), 'Lehrerseite: Anna (zuerst fertig) 🏆');
+  pruefe(pillen.some(t => t.includes('Anna') && t.includes('🥇')), 'Lehrerseite: Anna (zuerst fertig) 🥇');
   pruefe(pillen.some(t => t.includes('Murat') && t.includes('Stufe 2/5') && t.includes('↺')), 'Lehrerseite: Murat Stufe 2/5 ↺');
   pruefe((await l.textContent('.l-karte h2')) === 'Das SAFER-Gespräch', 'Lehrerseite: Titel der Übung');
   pruefe((await l.textContent('.l-oft')).includes('Szene 3 · 2×'), 'Lehrerseite: Szene 3 hat 2× Vertrauen gekostet');
